@@ -546,7 +546,7 @@ window.agendaSchoolDays=(()=>{
   font-size:12px !important;
 }
 </style>
-</head><body><nav class="switcher" role="tablist" aria-label="Elige recurso"><button role="tab" id="tab-calendar" aria-selected="true" aria-controls="panel-calendar">Calendario mensual</button><button role="tab" id="tab-planner" aria-selected="false" aria-controls="panel-planner">Planificador semanal</button><button role="tab" id="tab-diary" aria-selected="false" aria-controls="panel-diary">Mi día</button></nav><div class="connection" hidden></div><div class="urban-toolbar" role="group" aria-label="Herramientas de la agenda">
+</head><body><nav class="switcher" role="tablist" aria-label="Elige recurso"><button role="tab" id="tab-calendar" aria-selected="true" aria-controls="panel-calendar">Calendario mensual</button><button role="tab" id="tab-planner" aria-selected="false" aria-controls="panel-planner">Planificador semanal</button><button role="tab" id="tab-diary" aria-selected="false" aria-controls="panel-diary">Mi día</button><button role="tab" id="tab-my-things" aria-selected="false" aria-controls="panel-my-things">Mis cosas</button></nav><div class="connection" hidden></div><div class="urban-toolbar" role="group" aria-label="Herramientas de la agenda">
 <div class="urban-tools-left"><details class="urban-font"><summary aria-label="Tipografía" title="Tipografía">Aa</summary><div class="urban-font-panel"></div></details>
 <button type="button" class="urban-search" aria-expanded="false" aria-label="Buscar en mi agenda" title="Buscar en mi agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5-5m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg></button><details id="school-days-settings">
   <summary aria-label="Días lectivos y no lectivos" title="Días lectivos y no lectivos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h2m4 0h2"/></svg></summary>
@@ -630,7 +630,7 @@ const overlay=document.getElementById(&#x27;event-overlay&#x27;);if(overlay){con
 <label for="schedule-day" class="block font-semibold mb-2">Día</label><select id="schedule-day" v-model="selectedDay" class="field mb-4"><option v-for="day in days" :key="day">{{day}}</option></select>
 <form id="task-entry-form" @submit.prevent="addTask" class="grid gap-3 mt-4"><label for="task-name" class="font-semibold">Asignatura o tarea</label><input placeholder="Ej. Preparar el apartado 2 de Historia" id="task-name" v-model="taskDraft.name" required class="field" maxlength="60" placeholder=""><label class="flex items-center gap-2 mt-2"><input type="checkbox" v-model="taskDraft.repeatWeekly"> Repetir cada semana</label><div class="grid gap-3 md:grid-cols-2"><div><label for="task-start" class="block font-semibold">Hora de inicio</label><div class="time-control"><input id="task-start" :value="taskDraft.startTime || nextTaskStart" @input="taskDraft.startTime=$event.target.value;taskTimeError=''" type="time" required class="field"><button type="button" class="open-clock" data-clock-target="task-start" aria-label="Elegir hora y minutos">Elegir ↕</button></div></div><div><label for="task-end" class="block font-semibold">Hora de finalización</label><div class="time-control"><input id="task-end" :value="taskEndTime" @input="setTaskEnd($event.target.value)" type="time" required class="field"><button type="button" class="open-clock" data-clock-target="task-end" aria-label="Elegir hora y minutos">Elegir ↕</button></div></div></div><p class="quiet">Duración: {{formatDuration(taskDraft.minutes)}}.</p><p v-if="taskTimeError" class="info" role="alert">{{taskTimeError}}</p><div class="difficulty-label"><label for="task-difficulty" class="block font-semibold">Dificultad</label><details class="difficulty-help"><summary aria-label="Consejo sobre el orden de las tareas"><span aria-hidden="true">+</span></summary><p>Empieza por las tareas de dificultad media, sigue con las difíciles y termina con las fáciles.</p></details></div><select id="task-difficulty" v-model="taskDraft.difficulty" class="field"><option value="facil">Fácil</option><option value="media">Media</option><option value="alta">Alta</option></select><button v-if="editingTaskId" class="action secondary" type="button" @click="editingTaskId=null;taskDraft.repeatWeekly=false;taskDraft.name='';taskDraft.startTime='';taskTimeError='';includeBreak=false">CANCELAR EDICIÓN</button></form>
 <div class="study-card p-4 mt-4 planner-break-card"><label for="break-minutes" class="font-semibold">Descanso después de la actividad (minutos)</label><div class="planner-break-fields mt-2"><div class="break-duration-control"><input id="break-minutes" v-model.number="breakDraft" type="number" min="5" max="60" step="1" class="field" style="width:110px"><button type="button" class="open-clock" data-clock-target="break-minutes" aria-label="Elegir minutos de descanso">Elegir ↕</button></div><strong role="status">{{breakPreviewText}}</strong></div><button class="action mint-action mt-3" type="button" :aria-pressed="includeBreak" @click="includeBreak=!includeBreak">{{includeBreak ? 'QUITAR DESCANSO' : 'INCLUIR DESCANSO'}}</button><p v-if="includeBreak &amp;&amp; taskDraft.name.trim()" class="quiet mt-2">Se añadirá después de la tarea al incorporarla al horario.</p></div><div class="mt-3"><button class="action primary" type="submit" form="task-entry-form">{{includeBreak ? (editingTaskId ? 'ACTUALIZAR TAREA Y DESCANSO' : 'AÑADIR TAREA Y DESCANSO') : (editingTaskId ? 'ACTUALIZAR TAREA' : 'AÑADIR AL HORARIO')}}</button></div>
-<form @submit.prevent="addUnavailable" class="study-card p-4 mt-4 unavailable-form"><h3>Ocupado</h3><label for="unavailable-name" class="block font-semibold mt-3">Actividad</label><input placeholder="Ej. Entrenamiento o música" id="unavailable-name" v-model="unavailableDraft.name" required maxlength="60" class="field" placeholder=""><label class="flex items-center gap-2 mt-2"><input type="checkbox" v-model="unavailableDraft.repeatWeekly"> Repetir cada semana</label><div class="grid gap-3 md:grid-cols-2 mt-3"><div><label for="unavailable-start" class="block">Desde</label><div class="time-control"><input id="unavailable-start" v-model="unavailableDraft.start" required type="time" class="field"><button type="button" class="open-clock" data-clock-target="unavailable-start" aria-label="Elegir hora y minutos">Elegir ↕</button></div></div><div><label for="unavailable-end" class="block">Hasta</label><div class="time-control"><input id="unavailable-end" v-model="unavailableDraft.end" required type="time" class="field"><button type="button" class="open-clock" data-clock-target="unavailable-end" aria-label="Elegir hora y minutos">Elegir ↕</button></div></div></div><button class="action secondary mt-3 unavailable-submit" type="submit">AÑADIR TIEMPO NO DISPONIBLE</button><p v-if="unavailableError" class="info mt-3" role="alert">{{unavailableError}}</p><p class="quiet mt-3">Estas franjas aparecen en gris y no cuentan como estudio.</p></form><div class="reorganize-bar print-hide"><button v-if="!reorganizing" class="action secondary" type="button" @click="startReorganize">Reorganizar horario</button><template v-else><strong>Reorganizando el horario</strong><p>Puedes resolver las coincidencias en el modo de reorganización. Confirma los cambios al terminar.</p><div class="reorganize-actions"><button class="action primary" type="button" @click="confirmReorganize">Confirmar cambios</button><button class="action secondary" type="button" @click="cancelReorganize">Cancelar cambios</button></div></template><p v-if="reorganizeMessage" role="status">{{reorganizeMessage}}</p><ul v-if="reorganizing &amp;&amp; reorganizeConflicts.length" class="conflict-summary" role="status"><li v-for="issue in reorganizeConflicts" :key="issue">{{issue}}</li></ul></div><h3 class="mt-5 mb-3">Lo previsto para esta semana</h3>
+<form @submit.prevent="addUnavailable" class="study-card p-4 mt-4 unavailable-form"><h3>Actividades fijas</h3><label for="unavailable-name" class="block font-semibold mt-3">Actividad</label><input placeholder="Ej. Entrenamiento o música" id="unavailable-name" v-model="unavailableDraft.name" required maxlength="60" class="field" placeholder=""><label class="flex items-center gap-2 mt-2"><input type="checkbox" v-model="unavailableDraft.repeatWeekly"> Repetir cada semana</label><div class="grid gap-3 md:grid-cols-2 mt-3"><div><label for="unavailable-start" class="block">Desde</label><div class="time-control"><input id="unavailable-start" v-model="unavailableDraft.start" required type="time" class="field"><button type="button" class="open-clock" data-clock-target="unavailable-start" aria-label="Elegir hora y minutos">Elegir ↕</button></div></div><div><label for="unavailable-end" class="block">Hasta</label><div class="time-control"><input id="unavailable-end" v-model="unavailableDraft.end" required type="time" class="field"><button type="button" class="open-clock" data-clock-target="unavailable-end" aria-label="Elegir hora y minutos">Elegir ↕</button></div></div></div><button class="action secondary mt-3 unavailable-submit" type="submit">AÑADIR TIEMPO NO DISPONIBLE</button><p v-if="unavailableError" class="info mt-3" role="alert">{{unavailableError}}</p><p class="quiet mt-3">Estas franjas aparecen en gris y no cuentan como estudio.</p></form><div class="reorganize-bar print-hide"><button v-if="!reorganizing" class="action secondary" type="button" @click="startReorganize">Reorganizar horario</button><template v-else><strong>Reorganizando el horario</strong><p>Puedes resolver las coincidencias en el modo de reorganización. Confirma los cambios al terminar.</p><div class="reorganize-actions"><button class="action primary" type="button" @click="confirmReorganize">Confirmar cambios</button><button class="action secondary" type="button" @click="cancelReorganize">Cancelar cambios</button></div></template><p v-if="reorganizeMessage" role="status">{{reorganizeMessage}}</p><ul v-if="reorganizing &amp;&amp; reorganizeConflicts.length" class="conflict-summary" role="status"><li v-for="issue in reorganizeConflicts" :key="issue">{{issue}}</li></ul></div><h3 class="mt-5 mb-3">Lo previsto para esta semana</h3>
 <p v-if="entryTimeError" class="info mt-3" role="alert">{{entryTimeError}}</p>
 <p v-if="!weeklyTaskGroups.length" class="quiet">No hay tareas previstas esta semana.</p>
 <section v-for="group in weeklyTaskGroups" :key="group.day" class="mt-3">
@@ -4144,4 +4144,288 @@ const fontFamilies={original:null,verdana:'Verdana, Geneva, sans-serif',caveat:'
   });
   showChoice();
 })();
-</script></body></html>
+</script><section id="panel-my-things" role="tabpanel" aria-labelledby="tab-my-things" hidden>
+  <div id="my-things-cards"></div>
+  <p id="my-things-status" role="status"></p>
+  <dialog id="my-things-delete" aria-labelledby="my-things-delete-title">
+    <form method="dialog">
+      <h2 id="my-things-delete-title">¿Quitar esta nota?</h2>
+      <p></p>
+      <div class="my-things-actions"><button value="cancel" autofocus>Cancelar</button><button value="delete">Quitar</button></div>
+    </form>
+  </dialog>
+  <dialog id="my-things-editor" aria-labelledby="my-things-editor-title">
+    <form method="dialog">
+      <h2 id="my-things-editor-title"></h2>
+      <label>Título<input name="title" required maxlength="200"></label>
+      <label>Nota <span>(opcional)</span><textarea name="note" rows="4" maxlength="4000"></textarea></label>
+      <div class="my-things-actions"><button type="submit" value="cancel" formnovalidate>Cancelar</button><button type="submit" value="save">Guardar</button></div>
+    </form>
+  </dialog>
+</section>
+<style>
+.switcher:has(#tab-my-things){grid-template-columns:repeat(4,minmax(0,250px))!important}
+.switcher:has(#tab-my-things) button{white-space:normal!important}
+@media(max-width:680px){.switcher:has(#tab-my-things){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+#panel-my-things{max-width:1220px;margin:0 auto;padding:clamp(20px,4vw,48px);font:16px/1.45 Nunito,system-ui,sans-serif;color:#242b37}
+#my-things-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:26px}
+@media(max-width:680px){#my-things-cards{grid-template-columns:minmax(0,1fr)}}
+.my-things-card{
+  position:relative;min-width:0;min-height:145px;margin-top:22px;
+  padding:34px 20px 20px;background:var(--card-color);border:1px solid var(--paper-edge);
+  border-radius:var(--paper-shape);box-shadow:0 6px 12px #674d460b;
+}
+.my-things-card:nth-child(1){
+  --card-color:#f2f4f7;--paper-edge:#eee0e5;--paper-shape:12px 27px 19px 12px;
+  border-left:12px solid #dce2eb;
+}
+.my-things-card:nth-child(2){
+  --card-color:#f3f5f6;--paper-edge:#efe5d7;--paper-shape:24px 12px 28px 16px;
+}
+.my-things-card:nth-child(3){
+  --card-color:#f3f3f7;--paper-edge:#ece1da;--paper-shape:18px 18px 36px 36px;
+}
+.my-things-card:nth-child(4){
+  --card-color:#f5f3f6;--paper-edge:#efdfdf;--paper-shape:29px 18px 18px 29px;
+}
+#panel-my-things .my-things-card header button{border-radius:50%;font-size:24px;line-height:1}
+.my-things-card header,.my-things-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.my-things-card h2,#my-things-editor h2{margin:0;font:700 23px/1.2 "Josefin Sans",system-ui,sans-serif}
+#panel-my-things button{min-width:44px;min-height:44px;border:1px solid #727b8a;border-radius:10px;background:#fffcfa;color:inherit;font:inherit;cursor:pointer}
+.my-things-card ul{margin:10px 0 0;padding:0;list-style:none}
+.my-things-card li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px;border-top:1px solid #d8c3be;padding:8px 0}
+.my-things-card li input{width:24px;height:24px;margin:10px 4px;accent-color:#79584f}
+#panel-my-things .my-things-row-tools{grid-column:2 / -1;display:flex;gap:6px;justify-content:flex-end}
+#panel-my-things .my-things-row-tools[hidden]{display:none}
+#panel-my-things .my-things-row-tools button{
+  min-width:36px;min-height:36px;border-radius:50%;padding:0;font-size:16px;
+}
+#panel-my-things .my-things-row-tools button:disabled{opacity:.42;cursor:default}
+#panel-my-things .my-things-row-tools .my-things-trash{
+  background:transparent;
+  border-color:#dbc4b4;
+}
+.my-things-card li[data-selected]{background:#ffffffa8;border-radius:10px}
+#panel-my-things .my-things-edit{border:0;background:transparent;text-align:left;overflow-wrap:anywhere}
+.my-things-edit .my-things-note{display:block;white-space:pre-wrap;font-size:.9em}
+  display:flex;flex-wrap:wrap;justify-content:center;gap:5px;border:0;padding:0;margin:0 0 14px;min-width:0;
+}
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;
+}
+.my-things-note-heading{display:flex;align-items:center;gap:8px}
+.my-things-note-heading strong{min-width:0}
+  display:inline-grid;place-items:center;flex:none;width:29px;height:29px;
+  position:relative;border-radius:10px;background:#f7e7ec;color:#9a506d;font-size:19px;
+}
+.my-things-card li:has(:checked) strong{text-decoration:line-through}
+#panel-my-things dialog{max-width:min(460px,calc(100% - 24px));width:100%;padding:20px;border:1px solid #727b8a;border-radius:16px;background:#fff9f8;color:inherit}
+#panel-my-things #my-things-delete{padding:clamp(22px,5vw,32px)}
+#my-things-delete form{display:grid;gap:16px}
+#panel-my-things #my-things-delete h2{margin:0;line-height:1.15;font-size:clamp(25px,4vw,36px)!important}
+#my-things-delete p{margin:0;line-height:1.45;overflow-wrap:anywhere}
+#my-things-delete .my-things-actions{justify-content:flex-end;flex-wrap:wrap;gap:14px;margin-top:8px}
+#my-things-delete .my-things-actions button{padding-inline:13px}
+#panel-my-things dialog::backdrop{background:#39292466}
+#my-things-editor label{display:grid;gap:5px;margin:14px 0}
+#my-things-editor :is(input,textarea,select){width:100%;padding:8px;border:1px solid #727b8a;border-radius:8px;font:inherit;color:inherit}
+#my-things-editor button[value=save]{background:#424e62;color:white}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const sections=[
+    ['exams','Exámenes','Ej. Preparar el examen de Historia'],
+    ['assignments','Trabajos','Ej. Terminar la presentación'],
+    ['reading','Lecturas','Ej. Leer el capítulo 3'],
+    ['other','A mi aire','Ej. Una idea que quiero recordar']
+  ];
+  const key='agenda-alumnado-mis-cosas-v1';
+  const panel=document.getElementById('panel-my-things');
+  const tab=document.getElementById('tab-my-things');
+  const cards=document.getElementById('my-things-cards');
+  const status=document.getElementById('my-things-status');
+  const editor=document.getElementById('my-things-editor');
+  const form=editor.querySelector('form');
+  const tabs=[...document.querySelectorAll('.switcher [role=tab]')];
+  let items=[];
+  const removal=document.getElementById('my-things-delete');
+  let pendingRemoval;
+  let selectedId;
+  let draft;
+  let returnCategory;
+  try {
+    const saved=JSON.parse(localStorage.getItem(key)||'[]');
+    if(!Array.isArray(saved))throw Error();
+    items=saved.filter(item=>item && typeof item.id==='string' && typeof item.title==='string' && sections.some(([category])=>category===item.category));
+  }catch{
+    status.textContent='No se han podido leer tus tarjetas.';
+    return;
+  }
+
+  tab.addEventListener('click',()=>{
+    if(window.plannerStore?.confirmed?.()===false)return;
+    for(const other of tabs){
+      const selected=other===tab;
+      other.setAttribute('aria-selected',String(selected));
+      document.getElementById(other.getAttribute('aria-controls')).hidden=!selected;
+    }
+  });
+  for(const other of tabs.filter(item=>item!==tab)){
+    other.addEventListener('click',()=>{
+      if(other.getAttribute('aria-selected')!=='true')return;
+      panel.hidden=true;
+      tab.setAttribute('aria-selected','false');
+    });
+  }
+
+  function store(next){
+    try{
+      localStorage.setItem(key,JSON.stringify(next));
+    }catch{
+      status.textContent='No se pudieron guardar los cambios.';
+      return false;
+    }
+    items=next;
+    status.textContent='';
+    return true;
+  }
+
+  function button(text,label,action){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.textContent=text;
+    btn.setAttribute('aria-label',label);
+    btn.title=label;
+    btn.addEventListener('click',action);
+    return btn;
+  }
+
+  function open(section,item){
+    const [category,label,example]=section;
+    draft=item||{id:globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2),category,done:false};
+    returnCategory=category;
+    editor.querySelector('h2').textContent=item?'Editar · '+label:'Añadir · '+label;
+    form.elements.title.value=item?.title||'';
+    form.elements.title.placeholder=example;
+    form.elements.note.value=item?.note||'';
+    editor.showModal();
+    form.elements.title.focus();
+  }
+
+  form.addEventListener('submit',event=>{
+    if(event.submitter?.value!=='save')return;
+    event.preventDefault();
+    const title=form.elements.title.value.trim();
+    if(!title){form.elements.title.focus();return;}
+    const updated={...draft,title,note:form.elements.note.value.trim()};
+    const next=items.some(item=>item.id===draft.id)
+      ? items.map(item=>item.id===draft.id?updated:item)
+      : [...items,updated];
+    if(!store(next))return;
+    editor.close();
+    render();
+    cards.querySelector('[data-category="'+returnCategory+'"] button')?.focus();
+  });
+
+  removal.addEventListener('close',()=>{
+    const item=pendingRemoval;
+    if(removal.returnValue!=='delete'||!item)return;
+    if(store(items.filter(entry=>entry.id!==item.id))){
+      render();
+      cards.querySelector('[data-category="'+item.category+'"] button')?.focus();
+    }
+  });
+
+  function render(){
+    cards.replaceChildren();
+    for(const section of sections){
+      const [category,label]=section;
+      const card=document.createElement('section');
+      card.className='my-things-card';
+      card.dataset.category=category;
+      const heading=document.createElement('h2');
+      heading.textContent=label;
+      const header=document.createElement('header');
+      header.append(heading,button('+','Añadir a '+label,()=>open(section)));
+      const list=document.createElement('ul');
+      const categoryItems=items.filter(item=>item.category===category);
+      for(const [index,item] of categoryItems.entries()){
+        const row=document.createElement('li');
+        const done=document.createElement('input');
+        done.type='checkbox';
+        done.checked=item.done;
+        done.setAttribute('aria-label','Marcar como hecha: '+item.title);
+        done.addEventListener('change',()=>{
+          const next=items.map(entry=>entry.id===item.id?{...entry,done:done.checked}:entry);
+          if(!store(next))done.checked=item.done;
+          else item.done=done.checked;
+        });
+        const edit=button('','Seleccionar '+item.title,()=>{
+          selectedId=selectedId===item.id?null:item.id;
+          syncSelection();
+        });
+        edit.dataset.noteId=item.id;
+        edit.className='my-things-edit';
+        const title=document.createElement('strong');
+        title.textContent=item.title;
+        const heading=document.createElement('span');
+        heading.className='my-things-note-heading';
+        heading.append(title);
+        edit.append(heading);
+        if(item.note){
+          const note=document.createElement('span');
+          note.className='my-things-note';
+          note.textContent=item.note;
+          edit.append(note);
+        }
+        const remove=button('×','Quitar '+item.title,()=>{
+          pendingRemoval=item;
+          removal.querySelector('p').textContent=item.title;
+          removal.returnValue='';
+          removal.showModal();
+        });
+        remove.className='my-things-trash';
+        function move(offset){
+          const neighbor=categoryItems[index+offset];
+          if(!neighbor)return;
+          const next=[...items];
+          const from=next.findIndex(entry=>entry.id===item.id);
+          const to=next.findIndex(entry=>entry.id===neighbor.id);
+          [next[from],next[to]]=[next[to],next[from]];
+          if(!store(next))return;
+          render();
+          [...cards.querySelectorAll('[data-note-id]')].find(button=>button.dataset.noteId===item.id)?.focus();
+        }
+        const up=button('↑','Subir '+item.title,()=>move(-1));
+        const down=button('↓','Bajar '+item.title,()=>move(1));
+        up.disabled=index===0;
+        down.disabled=index===categoryItems.length-1;
+        const tools=document.createElement('div');
+        tools.className='my-things-row-tools';
+        tools.append(up,down,button('✎','Editar '+item.title,()=>open(section,item)),remove);
+        row.dataset.itemId=item.id;
+        row.append(done,edit,tools);
+        list.append(row);
+      }
+      card.append(header,list);
+      cards.append(card);
+    }
+    syncSelection();
+  }
+  function syncSelection(){
+    for(const row of cards.querySelectorAll('[data-item-id]')){
+      const selected=row.dataset.itemId===selectedId;
+      row.toggleAttribute('data-selected',selected);
+      row.querySelector('[data-note-id]').setAttribute('aria-pressed',String(selected));
+      row.querySelector('.my-things-row-tools').hidden=!selected;
+    }
+  }
+  render();
+},{once:true});
+</script>
+<style>
+#panel-my-things[hidden]{display:none!important}
+#panel-my-things .my-things-trash{font-size:23px;color:inherit}
+.switcher:has(#tab-my-things){flex-wrap:wrap}
+</style>
+</body></html>
