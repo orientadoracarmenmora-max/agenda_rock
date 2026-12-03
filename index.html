@@ -4291,30 +4291,17 @@ window.addEventListener('pagehide',stop);updateLabel();
   document.getElementById('calendar').addEventListener('load',showChoice);
   const settings=form.closest('#school-days-settings');
   const toolbar=settings.closest('.agenda-toolbar');
-  const frame=document.getElementById('calendar');
+  const trigger=settings.querySelector('summary');
   function placeSettings(){
     if(!settings.open)return;
-    for(const name of ['--school-right','--school-top','--school-control-height'])form.style.removeProperty(name);
-    if(frame.parentElement.hidden)return;
-    try{
-      const doc=frame.contentDocument;
-      const exam=doc.querySelector('.event-toolbar .event-label');
-      const grid=doc.getElementById('month-grid');
-      if(!exam||!grid)return;
-      const outer=toolbar.getBoundingClientRect();
-      const bounds=frame.getBoundingClientRect();
-      const button=exam.getBoundingClientRect();
-      const gridRight=grid.getBoundingClientRect().right;
-      const fieldOffset=field.getBoundingClientRect().top-form.getBoundingClientRect().top;
-      form.style.setProperty('--school-right',Math.max(8,outer.right-bounds.left-gridRight)+'px');
-      form.style.setProperty('--school-top',Math.max(outer.height,bounds.top+button.top-outer.top-fieldOffset)+'px');
-      form.style.setProperty('--school-control-height',Math.max(32,button.height)+'px');
-    }catch{}
+    const bar=toolbar.getBoundingClientRect();
+    const button=trigger.getBoundingClientRect();
+    const offset=Math.max(8,Math.min(button.left-bar.left,bar.width-form.offsetWidth-8));
+    form.style.setProperty('--school-left',offset+'px');
+    form.style.setProperty('--school-top',Math.max(bar.height,button.bottom-bar.top+6)+'px');
   }
   settings.addEventListener('toggle',()=>{if(settings.open){showChoice();requestAnimationFrame(placeSettings);}});
   window.addEventListener('resize',placeSettings);
-  frame.addEventListener('load',placeSettings);
-  new MutationObserver(placeSettings).observe(frame.parentElement,{attributeFilter:['hidden']});
   field.addEventListener('change',showChoice);
   window.addEventListener('agenda-school-days-changed',()=>{
     document.getElementById('calendar').contentWindow.calendarStore?.refresh();
@@ -5142,7 +5129,7 @@ body.agenda-fuente-personalizada #panel-my-things :is(h2,h3,button,label,input,t
 body>nav.switcher[role="tablist"]>button[role="tab"]{font-size:calc(15px * var(--agenda-text-scale,1))!important}
 }
 </style><style>
-#school-days-settings form{inset-inline-start:auto;inset-inline-end:var(--school-right,12px);inset-block-start:var(--school-top,100%);display:grid!important;grid-template-columns:minmax(115px,1fr) minmax(100px,1fr) auto;align-items:end;gap:10px;padding:12px!important;max-width:calc(100vw - 24px)}
+#school-days-settings form{inset-inline-start:var(--school-left,8px);inset-inline-end:auto;inset-block-start:var(--school-top,100%);display:grid!important;grid-template-columns:minmax(115px,1fr) minmax(100px,1fr) auto;align-items:end;gap:10px;padding:12px!important;max-width:calc(100vw - 24px)}
 #school-days-settings form label{display:grid;align-content:end;gap:6px;min-width:0;margin:0!important;line-height:1.2}
 #school-days-settings form :is(input,select,button){box-sizing:border-box!important;height:var(--school-control-height,42px)!important;min-height:var(--school-control-height,42px)!important;max-height:var(--school-control-height,42px)!important;margin:0!important;padding:6px 9px!important;line-height:1.2!important}
 #school-days-settings form :is(input,select){width:100%!important;min-width:0}
