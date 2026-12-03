@@ -4360,8 +4360,8 @@ window.addEventListener('pagehide',stop);updateLabel();
 #my-things-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:26px}
 @media(max-width:680px){#my-things-cards{grid-template-columns:minmax(0,1fr)}}
 .my-things-card{
-  position:relative;min-width:0;min-height:145px;margin-top:22px;
-  padding:34px 20px 20px;background:#FFFFFF;border:1px solid var(--paper-edge);
+  position:relative;min-width:0;min-height:145px;
+  padding:20px;background:#FFFFFF;border:1px solid var(--paper-edge);
   border-radius:var(--paper-shape);box-shadow:0 6px 12px #5e544f0b;
 }
 .my-things-card:nth-child(1){
@@ -4376,16 +4376,7 @@ window.addEventListener('pagehide',stop);updateLabel();
 .my-things-card:nth-child(4){
   --paper-edge:#ebe8e3;--paper-shape:29px 18px 18px 29px;
 }
-.my-things-card::before{
-  content:"";position:absolute;left:48%;top:-23px;width:62px;height:53px;
-  background:var(--paper-sticker) center / contain no-repeat;pointer-events:none;
-  transform:rotate(var(--sticker-angle,-8deg));filter:drop-shadow(0 2px 2px #5e544f1a);
-}
-.my-things-card:nth-child(1){--paper-sticker:url("cinta-cuaderno-cuadros-diagonal.png")}
-.my-things-card:nth-child(2){--paper-sticker:url("pegatina-cuaderno-ramas-olivo.png");--sticker-angle:9deg}
-.my-things-card:nth-child(3){--paper-sticker:url("pegatina-cuaderno-birrete.png");--sticker-angle:-7deg}
-.my-things-card:nth-child(4){--paper-sticker:url("pegatina-cuaderno-corazon.png");--sticker-angle:12deg}
-#panel-my-things .my-things-card header button{border-radius:50%;font-size:24px;line-height:1}
+#panel-my-things .my-things-card header button{padding:0 12px;font-weight:700}
 .my-things-card header,.my-things-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .my-things-card h2,#my-things-editor h2{margin:0;font:700 23px/1.2 "Josefin Sans",system-ui,sans-serif}
 #panel-my-things button{min-width:44px;min-height:44px;border:1px solid #b19792;border-radius:10px;background:#fdfdfc;color:inherit;font:inherit;cursor:pointer}
@@ -4542,7 +4533,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const heading=document.createElement('h2');
       heading.textContent=label;
       const header=document.createElement('header');
-      header.append(heading,button('+','Añadir a '+label,()=>open(section)));
+      header.append(heading,button('Añadir','Añadir a '+label,()=>open(section)));
       const list=document.createElement('ul');
       const categoryItems=items.filter(item=>item.category===category);
       for(const [index,item] of categoryItems.entries()){
