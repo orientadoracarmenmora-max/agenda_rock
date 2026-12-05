@@ -2540,7 +2540,7 @@ function hookCalendar(){const w=cf.contentWindow;if(!w.calendarStore)return;cons
       repaint();
       status.textContent = '';
       save();
-      if (name === 'dia') root.querySelector('.notebook-decor summary')?.focus();
+      if (name === 'dia') root.querySelector('.notebook-write')?.focus();
       else gallery?.querySelector('summary')?.focus();
     };
     picker.onchange = async () => {
@@ -3531,7 +3531,7 @@ window.addEventListener('pagehide',stop);updateLabel();
  const floatingItems=new WeakMap();
  const decor=document.createElement('div');
  decor.className='notebook-decor';
- decor.innerHTML='<button type="button" class="notebook-kind-button" data-kind="tape" aria-label="Cinta" title="Cinta" aria-pressed="false"><span class="notebook-kind-icon tape-icon" aria-hidden="true"></span></button><button type="button" class="notebook-kind-button" data-kind="frame" aria-label="Nota" title="Nota" aria-pressed="false"><span class="notebook-kind-icon note-icon" aria-hidden="true"></span></button><div class="notebook-menu" data-decor-options hidden><div class="notebook-sticker-options" role="group" aria-label="Pegatinas disponibles" hidden></div><div class="notebook-note-style" role="group" aria-label="Estilo de nota" hidden><button type="button" data-frame-style="classic" aria-pressed="true"><span aria-hidden="true" class="notebook-frame-sample is-classic"></span>Marco sencillo</button><button type="button" data-frame-style="punched" aria-pressed="false"><span aria-hidden="true" class="notebook-frame-sample is-punched"></span>Hoja perforada</button><button type="button" data-frame-style="taped" aria-pressed="false"><span aria-hidden="true" class="notebook-frame-sample is-taped"></span>Cuadros con cinta</button><button type="button" data-frame-style="plain" aria-pressed="false"><span aria-hidden="true" class="notebook-frame-sample is-plain"></span>Sin decoración</button></div><details class="notebook-symbol-picker"><summary aria-label="Elegir símbolo"><span data-current-symbol>✿</span></summary><div class="notebook-symbols" role="group" aria-label="Símbolo"><button type="button" data-symbol="✿" aria-label="Flor" aria-pressed="false">✿</button><button type="button" data-symbol="♡" aria-label="Corazón" aria-pressed="false">♡</button><button type="button" data-symbol="✦" aria-label="Estrella" aria-pressed="false">✦</button><button type="button" data-symbol="●" aria-label="Lunar" aria-pressed="false">●</button><button type="button" data-symbol="◆" aria-label="Rombo" aria-pressed="false">◆</button><button type="button" data-symbol="✧" aria-label="Destello" aria-pressed="false">✧</button><button type="button" data-symbol="☾" aria-label="Luna" aria-pressed="false">☾</button><button type="button" data-symbol="❋" aria-label="Flor de ocho pétalos" aria-pressed="false">❋</button><button type="button" data-symbol="❦" aria-label="Hoja" aria-pressed="false">❦</button><button type="button" data-symbol="∿" aria-label="Onda" aria-pressed="false">∿</button><button type="button" data-symbol="" aria-label="Sin dibujo" title="Sin dibujo" aria-pressed="true">—</button></div></details><label>Color <input type="color" value="#ab607c"></label></div><p class="notebook-placement" role="status" hidden>Toca el cuaderno donde quieras colocarla.</p>';
+ decor.innerHTML='<button type="button" class="notebook-kind-button" data-kind="tape" aria-label="Cinta" title="Cinta" aria-pressed="false"><span class="notebook-kind-icon tape-icon" aria-hidden="true"></span></button><button type="button" class="notebook-kind-button" data-kind="frame" aria-label="Nota" title="Nota" aria-pressed="false"><span class="notebook-kind-icon frame-icon" aria-hidden="true"></span></button><div class="notebook-menu" data-decor-options hidden><div class="notebook-sticker-options" role="group" aria-label="Pegatinas disponibles" hidden></div><div class="notebook-note-style" role="group" aria-label="Estilo de nota" hidden><button type="button" data-frame-style="classic" aria-pressed="true"><span aria-hidden="true" class="notebook-frame-sample is-classic"></span>Marco sencillo</button><button type="button" data-frame-style="punched" aria-pressed="false"><span aria-hidden="true" class="notebook-frame-sample is-punched"></span>Hoja perforada</button><button type="button" data-frame-style="taped" aria-pressed="false"><span aria-hidden="true" class="notebook-frame-sample is-taped"></span>Cuadros con cinta</button><button type="button" data-frame-style="plain" aria-pressed="false"><span aria-hidden="true" class="notebook-frame-sample is-plain"></span>Sin decoración</button></div><details class="notebook-symbol-picker"><summary aria-label="Elegir símbolo"><span data-current-symbol>✿</span></summary><div class="notebook-symbols" role="group" aria-label="Símbolo"><button type="button" data-symbol="✿" aria-label="Flor" aria-pressed="false">✿</button><button type="button" data-symbol="♡" aria-label="Corazón" aria-pressed="false">♡</button><button type="button" data-symbol="✦" aria-label="Estrella" aria-pressed="false">✦</button><button type="button" data-symbol="●" aria-label="Lunar" aria-pressed="false">●</button><button type="button" data-symbol="◆" aria-label="Rombo" aria-pressed="false">◆</button><button type="button" data-symbol="✧" aria-label="Destello" aria-pressed="false">✧</button><button type="button" data-symbol="☾" aria-label="Luna" aria-pressed="false">☾</button><button type="button" data-symbol="❋" aria-label="Flor de ocho pétalos" aria-pressed="false">❋</button><button type="button" data-symbol="❦" aria-label="Hoja" aria-pressed="false">❦</button><button type="button" data-symbol="∿" aria-label="Onda" aria-pressed="false">∿</button><button type="button" data-symbol="" aria-label="Sin dibujo" title="Sin dibujo" aria-pressed="true">—</button></div></details><label>Color <input type="color" value="#ab607c"></label></div><p class="notebook-placement" role="status" hidden>Toca el cuaderno donde quieras colocarla.</p>';
  content.after(decor);
  const kinds=[...decor.querySelectorAll('[data-kind]')];
  const surface=document.createElement('div');
@@ -4333,6 +4333,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    ['cuadros-flores','Cuadros con flores',2000/1111]
  ];
  let stickerStyle='calculadora';
+ let tapeArt='',uploadForTape=false;
  const stickerLibraryKey='carmen-pegatinas:'+location.pathname.replace(/index\.html$/,'');
  const stickerLibrary=new Map();
  const stockStickers=[
@@ -4354,17 +4355,23 @@ window.addEventListener('pagehide',stop);updateLabel();
  for(const [,stickers] of window.agendaStickerFolders.folders)for(const sticker of stickers)stickerLibrary.set(sticker.id,sticker);
  for(const [id,name,ratio] of illustratedStickers)stickerLibrary.set('cinta-'+id,{id:'cinta-'+id,name,src:'./cinta-cuaderno-'+id+'.png',ratio});
  for(const sticker of window.agendaStickerFolders.personal())stickerLibrary.set(sticker.id,sticker);
+ const tapeChoices=document.createElement('div');tapeChoices.className='notebook-tape-choices';tapeChoices.hidden=true;tapeChoices.setAttribute('role','group');tapeChoices.setAttribute('aria-label','Diseños de cinta');options.prepend(tapeChoices);
+ function tapeButton(id,name,src){const b=document.createElement('button');b.type='button';b.dataset.tape=id;b.title=name;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed','false');if(src){const img=document.createElement('img');img.src=src;img.alt='';b.append(img);}else b.textContent='Liso';b.onclick=()=>{tapeArt=id;refreshTape();};tapeChoices.append(b);}
+ function refreshTape(){for(const b of tapeChoices.querySelectorAll('[data-tape]'))b.setAttribute('aria-pressed',String(b.dataset.tape===tapeArt));picker.hidden=kind==='sticker'||kind==='tape'&&!!tapeArt||(kind==='frame'&&frameStyle==='plain');decor.querySelector('input[type=color]').parentElement.hidden=kind==='sticker'||kind==='tape'&&!!tapeArt;}
+ tapeButton('','Cinta lisa');for(const [id,name] of illustratedStickers){const t=stickerLibrary.get('cinta-'+id);if(t)tapeButton(t.id,name,t.src);}
+ const addTape=document.createElement('button');addTape.type='button';addTape.textContent='+';addTape.setAttribute('aria-label','Añadir cinta propia');addTape.onclick=()=>{uploadForTape=true;uploadSticker.click();};tapeChoices.append(addTape);
  const uploadSticker=document.createElement('input');
  uploadSticker.type='file';uploadSticker.accept='image/png';uploadSticker.hidden=true;
  const notebookGallery=window.agendaStickerFolders.create(document,sticker=>{
    stickerLibrary.set(sticker.id,sticker);
    stickerStyle=sticker.id;
    choose('sticker');
- },()=>uploadSticker.click(),()=>{
+ },()=>{uploadForTape=false;uploadSticker.click();},()=>{
    
    root.dispatchEvent(new Event('notebook-writing',{bubbles:true}));
  });
  const dayToolbar=root.querySelector('.day-markup-tools');
+ dayToolbar.after(decor);
  const attachGallery=()=>{
    const markupTools=dayToolbar.querySelector('.hl-tools');
    if(!markupTools)return;
@@ -4379,7 +4386,7 @@ window.addEventListener('pagehide',stop);updateLabel();
  stickerOptions.append(uploadSticker);
  diary.closest('#panel-diary').addEventListener('notebook-inking',()=>{notebookGallery.open=false;});
  uploadSticker.onchange=async()=>{
-   const file=uploadSticker.files[0];uploadSticker.value='';
+   const file=uploadSticker.files[0];uploadSticker.value='';const isTape=uploadForTape;uploadForTape=false;
    if(!file)return;
    const url=URL.createObjectURL(file);
    try{
@@ -4390,7 +4397,7 @@ window.addEventListener('pagehide',stop);updateLabel();
      const src=canvas.toDataURL('image/png');
      const sticker=window.agendaStickerFolders.personal().find(item=>item.src===src)||{id:crypto.randomUUID(),name:file.name.replace(/\.png$/i,''),src};
      window.agendaStickerFolders.save(sticker);stickerLibrary.set(sticker.id,sticker);stickerStyle=sticker.id;
-     choose('sticker');
+     if(isTape){tapeButton(sticker.id,sticker.name,sticker.src);tapeArt=sticker.id;choose('tape');}else choose('sticker');
      notebookGallery.open=false;
    }catch{placement.textContent='No se pudo añadir la pegatina.';}
    finally{URL.revokeObjectURL(url);}
@@ -4399,13 +4406,13 @@ window.addEventListener('pagehide',stop);updateLabel();
  const picker=decor.querySelector('.notebook-symbol-picker'),currentSymbol=picker.querySelector('[data-current-symbol]');
  function choose(next){
    if(next)root.dispatchEvent(new Event('notebook-writing',{bubbles:true}));
-   kind=next;writeButton.setAttribute('aria-pressed',String(kind==='text'));frameStyles.hidden=kind!=='frame';options.hidden=!kind||kind==='text';placement.hidden=!kind;picker.open=false;
+   kind=next;tapeChoices.hidden=kind!=='tape';writeButton.setAttribute('aria-pressed',String(kind==='text'));frameStyles.hidden=kind!=='frame';options.hidden=!kind||kind==='text';placement.hidden=!kind;picker.open=false;
    surface.classList.toggle('is-placing',!!kind);
    stickerOptions.hidden=kind!=='sticker';
    picker.hidden=kind==='sticker'||(kind==='frame'&&frameStyle==='plain');
    decor.querySelector('input[type=color]').parentElement.hidden=kind==='sticker';
    placement.textContent=kind==='text'?'Toca donde quieras escribir.':kind==='sticker'?'Toca Mi agenda o Mi planificación para colocar la pegatina.':'Toca el cuaderno donde quieras colocar el elemento.';
-   kinds.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.kind===kind)));
+   kinds.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.kind===kind)));refreshTape();
  }
  kinds.forEach(button=>button.addEventListener('click',()=>{
    if(button.dataset.kind==='sticker'){
@@ -4413,7 +4420,7 @@ window.addEventListener('pagehide',stop);updateLabel();
      notebookGallery.querySelector('summary').focus();
    }else{
      notebookGallery.open=false;
-     choose(button.dataset.kind);
+     choose(kind===button.dataset.kind?'':button.dataset.kind);
    }
  }));
  symbols.forEach(button=>button.addEventListener('click',()=>{
@@ -4433,6 +4440,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    updateBottomFormat();layoutCanvas();
  }
  function addAt(event,type){
+   if(type==='tape'&&tapeArt){type='sticker';stickerStyle=tapeArt;}
    const bounds=surface.getBoundingClientRect(),width=surface.clientWidth;
    if(!width)return;
    const text=type==='text',inset=text?10:0;
@@ -5596,4 +5604,18 @@ html,body{width:100%!important;max-width:none!important;min-width:0!important;bo
  refreshWeek();
 })();
 </script>
-</body></html>
+<style>
+ #carmen-diary #notes-section .hl-tools .notebook-kind-button{display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid var(--line,#d7c2bd);border-radius:9px;background:var(--panel,#fefcf9);color:inherit;cursor:pointer}
+ #carmen-diary #notes-section .hl-tools .notebook-kind-button[aria-pressed=true]{background:var(--lilac,#eed9df);outline:2px solid currentColor;outline-offset:1px}
+ #notes-section .notebook-kind-icon{display:block;width:18px;height:13px;border:1px solid currentColor;border-radius:3px;background:var(--lilac,#f5e7eb)}
+ #notes-section .notebook-kind-icon.tape-icon{transform:rotate(-17deg);background:repeating-linear-gradient(45deg,var(--lilac,#f2e3e8) 0 4px,var(--mint,#e7ded8) 4px 8px)}
+ #notes-section .notebook-kind-icon.frame-icon{width:13px;height:17px;background:linear-gradient(currentColor,currentColor) center 5px/7px 1px no-repeat,linear-gradient(currentColor,currentColor) center 10px/7px 1px no-repeat,var(--paper,#fbf4ee)}
+ #notes-section .notebook-decor{padding:0 20px 12px}
+ #notes-section .notebook-decor:not(:has(.notebook-placement:not([hidden])),:has([data-decor-options]:not([hidden]))){display:none}
+ #notes-section .notebook-tape-choices{display:flex;flex-wrap:wrap;gap:8px}
+ #notes-section .notebook-tape-choices[hidden]{display:none!important}
+ #notes-section .notebook-tape-choices button{min-width:38px;min-height:38px;display:grid;place-items:center}
+ #notes-section .notebook-tape-choices img{width:40px;height:24px;object-fit:contain}
+ #notes-section .hl-tools .agenda-sticker-library .agenda-sticker-folders{position:absolute;top:calc(100% + 8px);bottom:auto;left:auto;right:0;z-index:80}
+ #notes-section .day-markup-tools:has(.agenda-sticker-library[open]){padding-bottom:120px}
+ </style></body></html>
