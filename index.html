@@ -4788,11 +4788,13 @@ document.addEventListener('DOMContentLoaded',()=>{
         const done=document.createElement('input');
         done.type='checkbox';
         done.checked=item.done;
+        row.classList.toggle('is-done',Boolean(item.done));
         done.setAttribute('aria-label','Marcar como hecha: '+item.title);
         done.addEventListener('change',()=>{
           const next=items.map(entry=>entry.id===item.id?{...entry,done:done.checked}:entry);
           if(!store(next))done.checked=item.done;
           else item.done=done.checked;
+          row.classList.toggle('is-done',done.checked);
         });
         const edit=button('','Seleccionar '+item.title,()=>{
           selectedId=selectedId===item.id?null:item.id;
@@ -5607,4 +5609,7 @@ html,body{width:100%!important;max-width:none!important;min-width:0!important;bo
  #notes-section .notebook-decor:not(:has(.notebook-placement:not([hidden])),:has([data-decor-options]:not([hidden]))){display:none}
  #notes-section .hl-tools .agenda-sticker-library .agenda-sticker-folders{position:absolute;top:calc(100% + 8px);bottom:auto;left:auto;right:0;z-index:80}
  #notes-section .day-markup-tools:has(.agenda-sticker-library[open]){padding-bottom:120px}
- </style></body></html>
+ </style><style>
+#panel-my-things .my-things-card li.is-done .my-things-edit strong,#panel-my-things .my-things-card li:has(>input[type=checkbox]:checked) .my-things-edit strong{ text-decoration:line-through!important;text-decoration-thickness:1.5px!important;text-decoration-color:currentColor!important;}
+#panel-my-things .my-things-card li.is-done .my-things-edit .my-things-note,#panel-my-things .my-things-card li:has(>input[type=checkbox]:checked) .my-things-edit .my-things-note{text-decoration:line-through!important;text-decoration-color:currentColor!important;opacity:.8;}
+</style></body></html>
