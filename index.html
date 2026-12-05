@@ -671,7 +671,7 @@ endobj
 &lt;&lt; /Size 6 /Root 1 0 R &gt;&gt;
 startxref
 ${start}
-%%EOF`;const bytes=Uint8Array.from(pdf,c=&gt;c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:&#x27;application/pdf&#x27;})),a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;Mi-mes-&#x27;+document.getElementById(&#x27;calendar-name&#x27;).textContent.replace(/ /g,&#x27;-&#x27;)+&#x27;.pdf&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),30000);if(extra.length)document.getElementById(&#x27;calendar-status&#x27;).textContent=&#x27;Algunas notas son demasiado largas para la casilla. Abrevíalas antes de guardar el calendario.&#x27;}finally{b.disabled=false;b.textContent=old}}document.getElementById(&#x27;print-month&#x27;).onclick=async()=&gt;{const button=document.getElementById(&#x27;print-month&#x27;),popup=window.open(&#x27;&#x27;,&#x27;_blank&#x27;);if(!popup){document.getElementById(&#x27;calendar-status&#x27;).textContent=&#x27;El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para esta página o descarga el PDF e imprímelo.&#x27;;return}popup.document.title=&#x27;Imprimir calendario&#x27;;popup.document.body.textContent=&#x27;Preparando calendario…&#x27;;button.disabled=true;try{const {canvas}=await calendarArtwork();if(popup.closed)return;const doc=popup.document;doc.documentElement.lang=&#x27;es&#x27;;doc.head.innerHTML=&#x27;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Imprimir calendario&lt;/title&gt;&lt;style&gt;@page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white}img{display:block;width:100%;height:auto}button{margin:12px;padding:12px 20px;border:0;border-radius:8px;background:#584e48;color:white;font:700 16px Arial;cursor:pointer}@media print{button{display:none}html,body{width:297mm;height:210mm;overflow:hidden}img{width:'+(isDiary?'210mm':'297mm')+';height:'+(isDiary?'297mm':'210mm')+';object-fit:contain}}&lt;/style&gt;&#x27;;doc.body.replaceChildren();const printButton=doc.createElement(&#x27;button&#x27;);printButton.textContent=&#x27;Imprimir calendario&#x27;;printButton.onclick=()=&gt;{popup.focus();popup.print()};const im=doc.createElement(&#x27;img&#x27;);im.alt=&#x27;Calendario listo para imprimir&#x27;;im.src=canvas.toDataURL(&#x27;image/png&#x27;);doc.body.append(printButton,im);await new Promise((resolve,reject)=&gt;{if(im.complete&amp;&amp;im.naturalWidth)resolve();else{im.onload=resolve;im.onerror=reject}});popup.focus();setTimeout(()=&gt;{if(!popup.closed)popup.print()},400)}catch(e){if(!popup.closed)popup.document.body.textContent=&#x27;No se ha podido preparar la impresión. Cierra esta ventana y vuelve a intentarlo.&#x27;;document.getElementById(&#x27;calendar-status&#x27;).textContent=&#x27;No se ha podido preparar la impresión.&#x27;}finally{button.disabled=false}};&lt;/script&gt;&lt;script&gt;(()=&gt;{function fit(){const w=document.documentElement.clientWidth,z=Math.min(1,(w-16)/1600),d=document.querySelector(&#x27;.deck&#x27;),shell=document.querySelector(&#x27;.calendar-resource&#x27;);d.style.transform=&#x27;translateX(-50%) scale(&#x27;+z+&#x27;)&#x27;;d.style.top=&#x27;8px&#x27;;shell.style.height=(1180*z+24)+&#x27;px&#x27;;document.body.style.minHeight=(1180*z+24)+&#x27;px&#x27;}addEventListener(&#x27;resize&#x27;,fit);fit();if(document.fonts)document.fonts.ready.then(fit)})();&lt;/script&gt;&lt;div id=&quot;event-overlay&quot; hidden&gt;&lt;form id=&quot;event-form&quot;&gt;&lt;h3 id=&quot;event-title&quot;&gt;&lt;/h3&gt;&lt;label for=&quot;event-detail&quot;&gt;¿De qué se trata?&lt;/label&gt;&lt;input id=&quot;event-detail&quot; type=&quot;text&quot; maxlength=&quot;160&quot; autocomplete=&quot;off&quot; placeholder=&quot;&quot;&gt;&lt;p&gt;Puedes editar o borrar la anotación después, en la casilla del día.&lt;/p&gt;&lt;div&gt;&lt;button type=&quot;button&quot; id=&quot;event-cancel&quot;&gt;Cancelar&lt;/button&gt;&lt;button type=&quot;submit&quot;&gt;Añadir&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;&lt;/div&gt;&lt;script&gt;(()=&gt;{const kinds={exam:{icon:&#x27;✎&#x27;,name:&#x27;Examen&#x27;},work:{icon:&#x27;📁&#x27;,name:&#x27;Trabajo&#x27;},read:{icon:&#x27;▤&#x27;,name:&#x27;Lectura&#x27;},important:{icon:&#x27;★&#x27;,name:&#x27;Importante&#x27;},birthday:{icon:&#x27;🎂&#x27;,name:&#x27;Cumpleaños&#x27;}},grid=document.getElementById(&#x27;month-grid&#x27;),labels=[...document.querySelectorAll(&#x27;.event-label&#x27;)],hint=document.getElementById(&#x27;drag-hint&#x27;),overlay=document.getElementById(&#x27;event-overlay&#x27;),form=document.getElementById(&#x27;event-form&#x27;),input=document.getElementById(&#x27;event-detail&#x27;),cancel=document.getElementById(&#x27;event-cancel&#x27;);let selected=null,target=null,opener=null;function choose(key){selected=key;labels.forEach(b=&gt;b.setAttribute(&#x27;aria-pressed&#x27;,b.dataset.type===key));hint.textContent=key?&#x27;Ahora toca un día para añadir &#x27;+kinds[key].name.toLowerCase():&#x27;Arrastra una etiqueta a un día&#x27;}function clearTargets(){grid.querySelectorAll(&#x27;.drop-target&#x27;).forEach(c=&gt;c.classList.remove(&#x27;drop-target&#x27;))}function open(key,cell){if(!kinds[key]||!cell||cell.classList.contains(&#x27;empty&#x27;))return;target=cell.querySelector(&#x27;textarea&#x27;);opener=document.activeElement;const date=target.getAttribute(&#x27;aria-label&#x27;);document.getElementById(&#x27;event-title&#x27;).textContent=kinds[key].icon+&#x27; &#x27;+kinds[key].name+&#x27; · &#x27;+date;form.dataset.type=key;input.placeholder={exam:&#x27;Por ejemplo: Matemáticas, tema 4&#x27;,work:&#x27;Por ejemplo: Entregar el trabajo de Historia&#x27;,read:&#x27;Por ejemplo: Leer los capítulos 1 y 2&#x27;,important:&#x27;Por ejemplo: Traer autorización&#x27;,birthday:&#x27;Por ejemplo: Cumpleaños de Carmen&#x27;}[key];input.value=&#x27;&#x27;;overlay.hidden=false;choose(null);clearTargets();input.focus()}function close(){overlay.hidden=true;target=null;if(opener&amp;&amp;opener.focus)opener.focus()}labels.forEach(b=&gt;{b.addEventListener(&#x27;click&#x27;,()=&gt;choose(selected===b.dataset.type?null:b.dataset.type));b.addEventListener(&#x27;dragstart&#x27;,e=&gt;{e.dataTransfer.setData(&#x27;text/plain&#x27;,b.dataset.type);e.dataTransfer.effectAllowed=&#x27;copy&#x27;;choose(b.dataset.type)});b.addEventListener(&#x27;dragend&#x27;,clearTargets)});grid.addEventListener(&#x27;dragover&#x27;,e=&gt;{const cell=e.target.closest(&#x27;.day-cell:not(.empty)&#x27;);if(!cell)return;e.preventDefault();e.dataTransfer.dropEffect=&#x27;copy&#x27;;clearTargets();cell.classList.add(&#x27;drop-target&#x27;)});grid.addEventListener(&#x27;dragleave&#x27;,e=&gt;{if(!grid.contains(e.relatedTarget))clearTargets()});grid.addEventListener(&#x27;drop&#x27;,e=&gt;{const cell=e.target.closest(&#x27;.day-cell:not(.empty)&#x27;);if(!cell)return;e.preventDefault();e.stopPropagation();const key=e.dataTransfer.getData(&#x27;text/plain&#x27;)||selected;open(key,cell)});grid.addEventListener(&#x27;click&#x27;,e=&gt;{if(!selected)return;const cell=e.target.closest(&#x27;.day-cell:not(.empty)&#x27;);if(!cell)return;e.preventDefault();e.stopPropagation();open(selected,cell)},true);form.addEventListener(&#x27;submit&#x27;,e=&gt;{e.preventDefault();if(!target)return;const k=kinds[form.dataset.type],detail=input.value.trim(),prefix=k.icon+&#x27; &#x27;+k.name;target.value+=(target.value.trim()?&#x27;\n&#x27;:&#x27;&#x27;)+prefix+(detail?&#x27;: &#x27;+detail:&#x27;&#x27;);target.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));const t=target;close();t.focus();t.setSelectionRange(0,0);t.scrollTop=0});cancel.onclick=close;overlay.addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target===overlay)close()});document.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(!overlay.hidden){if(e.key===&#x27;Escape&#x27;){e.preventDefault();close()}if(e.key===&#x27;Tab&#x27;){const all=[input,cancel,form.querySelector(&#x27;[type=submit]&#x27;)],at=all.indexOf(document.activeElement);e.preventDefault();all[(at+(e.shiftKey?-1:1)+all.length)%all.length].focus()}}else if(e.key===&#x27;Escape&#x27;)choose(null)});})();&lt;/script&gt;&lt;script&gt;(()=&gt;{const saveButton=document.getElementById(&#x27;save-calendar&#x27;),loadButton=document.getElementById(&#x27;load-calendar&#x27;),file=document.getElementById(&#x27;calendar-file&#x27;);saveButton.onclick=()=&gt;{calendarStore.save();const months=calendarStore.snapshot();try{for(let i=0;i&lt;localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(&#x27;carmen-recursos-conectados-v3-&#x27;)){try{months[k]=JSON.parse(localStorage.getItem(k))}catch{}}}}catch{}const payload={format:&#x27;orientadora-carmen-mora-calendario&#x27;,version:1,selectedMonth:Number(document.getElementById(&#x27;month&#x27;).value),selectedYear:Number(document.getElementById(&#x27;year&#x27;).value),months};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:&#x27;application/json&#x27;}));const a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;Mi-calendario-&#x27;+document.getElementById(&#x27;calendar-name&#x27;).textContent.replace(/ /g,&#x27;-&#x27;)+&#x27;.json&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),30000)};loadButton.onclick=()=&gt;file.click();file.onchange=async()=&gt;{const f=file.files[0];if(!f)return;try{if(f.size&gt;5000000)throw Error(&#x27;El archivo es demasiado grande.&#x27;);const p=JSON.parse(await f.text());if(p.format!==&#x27;orientadora-carmen-mora-calendario&#x27;||p.version!==1||!p.months||typeof p.months!==&#x27;object&#x27;||Array.isArray(p.months))throw Error(&#x27;No es un archivo de calendario válido.&#x27;);if(!Number.isInteger(p.selectedYear)||p.selectedYear&lt;1900||p.selectedYear&gt;2200||!Number.isInteger(p.selectedMonth)||p.selectedMonth&lt;0||p.selectedMonth&gt;11)throw Error(&#x27;La fecha no es válida.&#x27;);const clean={};for(const [k,entries]of Object.entries(p.months)){if(!/^carmen-recursos-conectados-v3-\d{4}-(?:[0-9]|1[01])$/.test(k)||!entries||typeof entries!==&#x27;object&#x27;||Array.isArray(entries))throw Error(&#x27;Los datos del calendario no son válidos.&#x27;);const values={};for(const [day,value]of Object.entries(entries)){if(!/^(?:[1-9]|[12][0-9]|3[01])$/.test(day)||typeof value!==&#x27;string&#x27;||value.length&gt;20000)throw Error(&#x27;Una anotación no es válida.&#x27;);values[day]=value}clean[k]=values}if(!confirm(&#x27;Se cargarán las anotaciones del archivo. En los meses incluidos sustituirán a las que tengas ahora. ¿Continuar?&#x27;))return;calendarStore.save();document.getElementById(&#x27;month&#x27;).value=p.selectedMonth;document.getElementById(&#x27;year&#x27;).value=p.selectedYear;calendarStore.restore(clean)}catch(e){alert(&#x27;No se ha podido cargar el calendario. &#x27;+e.message)}finally{file.value=&#x27;&#x27;}}})();&lt;/script&gt;&lt;script&gt;(()=&gt;{
+%%EOF`;const bytes=Uint8Array.from(pdf,c=&gt;c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:&#x27;application/pdf&#x27;})),a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;Mi-mes-&#x27;+document.getElementById(&#x27;calendar-name&#x27;).textContent.replace(/ /g,&#x27;-&#x27;)+&#x27;.pdf&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),30000);if(extra.length)document.getElementById(&#x27;calendar-status&#x27;).textContent=&#x27;Algunas notas son demasiado largas para la casilla. Abrevíalas antes de guardar el calendario.&#x27;}finally{b.disabled=false;b.textContent=old}}document.getElementById(&#x27;print-month&#x27;).onclick=async()=&gt;{const button=document.getElementById(&#x27;print-month&#x27;),popup=window.open(&#x27;&#x27;,&#x27;_blank&#x27;);if(!popup){document.getElementById(&#x27;calendar-status&#x27;).textContent=&#x27;El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para esta página o descarga el PDF e imprímelo.&#x27;;return}popup.document.title=&#x27;Imprimir calendario&#x27;;popup.document.body.textContent=&#x27;Preparando calendario…&#x27;;button.disabled=true;try{const {canvas}=await calendarArtwork();if(popup.closed)return;const doc=popup.document;doc.documentElement.lang=&#x27;es&#x27;;doc.head.innerHTML=&#x27;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Imprimir calendario&lt;/title&gt;&lt;style&gt;@page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white}img{display:block;width:100%;height:auto}button{margin:12px;padding:12px 20px;border:0;border-radius:8px;background:#584e48;color:white;font:700 16px Arial;cursor:pointer}@media print{button{display:none}html,body{width:297mm;height:210mm;overflow:hidden}img{width:'+(isDiary?'210mm':'297mm')+';height:'+(isDiary?'297mm':'210mm')+';object-fit:contain}}&lt;/style&gt;&#x27;;doc.body.replaceChildren();const printButton=doc.createElement(&#x27;button&#x27;);printButton.textContent=&#x27;Imprimir calendario&#x27;;printButton.onclick=()=&gt;{popup.focus();popup.print()};const im=doc.createElement(&#x27;img&#x27;);im.alt=&#x27;Calendario listo para imprimir&#x27;;im.src=canvas.toDataURL(&#x27;image/png&#x27;);doc.body.append(printButton,im);await new Promise((resolve,reject)=&gt;{if(im.complete&amp;&amp;im.naturalWidth)resolve();else{im.onload=resolve;im.onerror=reject}});popup.focus();setTimeout(()=&gt;{if(!popup.closed)popup.print()},400)}catch(e){if(!popup.closed)popup.document.body.textContent=&#x27;No se ha podido preparar la impresión. Cierra esta ventana y vuelve a intentarlo.&#x27;;document.getElementById(&#x27;calendar-status&#x27;).textContent=&#x27;No se ha podido preparar la impresión.&#x27;}finally{button.disabled=false}};&lt;/script&gt;&lt;script&gt;(()=&gt;{function fit(){const d=document.querySelector(&#x27;.deck&#x27;),shell=document.querySelector(&#x27;.calendar-resource&#x27;),w=shell.clientWidth||document.documentElement.clientWidth,z=Math.max(0.1,Math.min(1,(w-16)/1600));d.style.transform=&#x27;translateX(-50%) scale(&#x27;+z+&#x27;)&#x27;;d.style.top=&#x27;8px&#x27;;shell.style.height=(1180*z+24)+&#x27;px&#x27;;document.body.style.minHeight=(1180*z+24)+&#x27;px&#x27;}addEventListener(&#x27;resize&#x27;,fit);fit();if(document.fonts)document.fonts.ready.then(fit)})();&lt;/script&gt;&lt;div id=&quot;event-overlay&quot; hidden&gt;&lt;form id=&quot;event-form&quot;&gt;&lt;h3 id=&quot;event-title&quot;&gt;&lt;/h3&gt;&lt;label for=&quot;event-detail&quot;&gt;¿De qué se trata?&lt;/label&gt;&lt;input id=&quot;event-detail&quot; type=&quot;text&quot; maxlength=&quot;160&quot; autocomplete=&quot;off&quot; placeholder=&quot;&quot;&gt;&lt;p&gt;Puedes editar o borrar la anotación después, en la casilla del día.&lt;/p&gt;&lt;div&gt;&lt;button type=&quot;button&quot; id=&quot;event-cancel&quot;&gt;Cancelar&lt;/button&gt;&lt;button type=&quot;submit&quot;&gt;Añadir&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;&lt;/div&gt;&lt;script&gt;(()=&gt;{const kinds={exam:{icon:&#x27;✎&#x27;,name:&#x27;Examen&#x27;},work:{icon:&#x27;📁&#x27;,name:&#x27;Trabajo&#x27;},read:{icon:&#x27;▤&#x27;,name:&#x27;Lectura&#x27;},important:{icon:&#x27;★&#x27;,name:&#x27;Importante&#x27;},birthday:{icon:&#x27;🎂&#x27;,name:&#x27;Cumpleaños&#x27;}},grid=document.getElementById(&#x27;month-grid&#x27;),labels=[...document.querySelectorAll(&#x27;.event-label&#x27;)],hint=document.getElementById(&#x27;drag-hint&#x27;),overlay=document.getElementById(&#x27;event-overlay&#x27;),form=document.getElementById(&#x27;event-form&#x27;),input=document.getElementById(&#x27;event-detail&#x27;),cancel=document.getElementById(&#x27;event-cancel&#x27;);let selected=null,target=null,opener=null;function choose(key){selected=key;labels.forEach(b=&gt;b.setAttribute(&#x27;aria-pressed&#x27;,b.dataset.type===key));hint.textContent=key?&#x27;Ahora toca un día para añadir &#x27;+kinds[key].name.toLowerCase():&#x27;Arrastra una etiqueta a un día&#x27;}function clearTargets(){grid.querySelectorAll(&#x27;.drop-target&#x27;).forEach(c=&gt;c.classList.remove(&#x27;drop-target&#x27;))}function open(key,cell){if(!kinds[key]||!cell||cell.classList.contains(&#x27;empty&#x27;))return;target=cell.querySelector(&#x27;textarea&#x27;);opener=document.activeElement;const date=target.getAttribute(&#x27;aria-label&#x27;);document.getElementById(&#x27;event-title&#x27;).textContent=kinds[key].icon+&#x27; &#x27;+kinds[key].name+&#x27; · &#x27;+date;form.dataset.type=key;input.placeholder={exam:&#x27;Por ejemplo: Matemáticas, tema 4&#x27;,work:&#x27;Por ejemplo: Entregar el trabajo de Historia&#x27;,read:&#x27;Por ejemplo: Leer los capítulos 1 y 2&#x27;,important:&#x27;Por ejemplo: Traer autorización&#x27;,birthday:&#x27;Por ejemplo: Cumpleaños de Carmen&#x27;}[key];input.value=&#x27;&#x27;;overlay.hidden=false;choose(null);clearTargets();input.focus()}function close(){overlay.hidden=true;target=null;if(opener&amp;&amp;opener.focus)opener.focus()}labels.forEach(b=&gt;{b.addEventListener(&#x27;click&#x27;,()=&gt;choose(selected===b.dataset.type?null:b.dataset.type));b.addEventListener(&#x27;dragstart&#x27;,e=&gt;{e.dataTransfer.setData(&#x27;text/plain&#x27;,b.dataset.type);e.dataTransfer.effectAllowed=&#x27;copy&#x27;;choose(b.dataset.type)});b.addEventListener(&#x27;dragend&#x27;,clearTargets)});grid.addEventListener(&#x27;dragover&#x27;,e=&gt;{const cell=e.target.closest(&#x27;.day-cell:not(.empty)&#x27;);if(!cell)return;e.preventDefault();e.dataTransfer.dropEffect=&#x27;copy&#x27;;clearTargets();cell.classList.add(&#x27;drop-target&#x27;)});grid.addEventListener(&#x27;dragleave&#x27;,e=&gt;{if(!grid.contains(e.relatedTarget))clearTargets()});grid.addEventListener(&#x27;drop&#x27;,e=&gt;{const cell=e.target.closest(&#x27;.day-cell:not(.empty)&#x27;);if(!cell)return;e.preventDefault();e.stopPropagation();const key=e.dataTransfer.getData(&#x27;text/plain&#x27;)||selected;open(key,cell)});grid.addEventListener(&#x27;click&#x27;,e=&gt;{if(!selected)return;const cell=e.target.closest(&#x27;.day-cell:not(.empty)&#x27;);if(!cell)return;e.preventDefault();e.stopPropagation();open(selected,cell)},true);form.addEventListener(&#x27;submit&#x27;,e=&gt;{e.preventDefault();if(!target)return;const k=kinds[form.dataset.type],detail=input.value.trim(),prefix=k.icon+&#x27; &#x27;+k.name;target.value+=(target.value.trim()?&#x27;\n&#x27;:&#x27;&#x27;)+prefix+(detail?&#x27;: &#x27;+detail:&#x27;&#x27;);target.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));const t=target;close();t.focus();t.setSelectionRange(0,0);t.scrollTop=0});cancel.onclick=close;overlay.addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target===overlay)close()});document.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(!overlay.hidden){if(e.key===&#x27;Escape&#x27;){e.preventDefault();close()}if(e.key===&#x27;Tab&#x27;){const all=[input,cancel,form.querySelector(&#x27;[type=submit]&#x27;)],at=all.indexOf(document.activeElement);e.preventDefault();all[(at+(e.shiftKey?-1:1)+all.length)%all.length].focus()}}else if(e.key===&#x27;Escape&#x27;)choose(null)});})();&lt;/script&gt;&lt;script&gt;(()=&gt;{const saveButton=document.getElementById(&#x27;save-calendar&#x27;),loadButton=document.getElementById(&#x27;load-calendar&#x27;),file=document.getElementById(&#x27;calendar-file&#x27;);saveButton.onclick=()=&gt;{calendarStore.save();const months=calendarStore.snapshot();try{for(let i=0;i&lt;localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(&#x27;carmen-recursos-conectados-v3-&#x27;)){try{months[k]=JSON.parse(localStorage.getItem(k))}catch{}}}}catch{}const payload={format:&#x27;orientadora-carmen-mora-calendario&#x27;,version:1,selectedMonth:Number(document.getElementById(&#x27;month&#x27;).value),selectedYear:Number(document.getElementById(&#x27;year&#x27;).value),months};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:&#x27;application/json&#x27;}));const a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;Mi-calendario-&#x27;+document.getElementById(&#x27;calendar-name&#x27;).textContent.replace(/ /g,&#x27;-&#x27;)+&#x27;.json&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),30000)};loadButton.onclick=()=&gt;file.click();file.onchange=async()=&gt;{const f=file.files[0];if(!f)return;try{if(f.size&gt;5000000)throw Error(&#x27;El archivo es demasiado grande.&#x27;);const p=JSON.parse(await f.text());if(p.format!==&#x27;orientadora-carmen-mora-calendario&#x27;||p.version!==1||!p.months||typeof p.months!==&#x27;object&#x27;||Array.isArray(p.months))throw Error(&#x27;No es un archivo de calendario válido.&#x27;);if(!Number.isInteger(p.selectedYear)||p.selectedYear&lt;1900||p.selectedYear&gt;2200||!Number.isInteger(p.selectedMonth)||p.selectedMonth&lt;0||p.selectedMonth&gt;11)throw Error(&#x27;La fecha no es válida.&#x27;);const clean={};for(const [k,entries]of Object.entries(p.months)){if(!/^carmen-recursos-conectados-v3-\d{4}-(?:[0-9]|1[01])$/.test(k)||!entries||typeof entries!==&#x27;object&#x27;||Array.isArray(entries))throw Error(&#x27;Los datos del calendario no son válidos.&#x27;);const values={};for(const [day,value]of Object.entries(entries)){if(!/^(?:[1-9]|[12][0-9]|3[01])$/.test(day)||typeof value!==&#x27;string&#x27;||value.length&gt;20000)throw Error(&#x27;Una anotación no es válida.&#x27;);values[day]=value}clean[k]=values}if(!confirm(&#x27;Se cargarán las anotaciones del archivo. En los meses incluidos sustituirán a las que tengas ahora. ¿Continuar?&#x27;))return;calendarStore.save();document.getElementById(&#x27;month&#x27;).value=p.selectedMonth;document.getElementById(&#x27;year&#x27;).value=p.selectedYear;calendarStore.restore(clean)}catch(e){alert(&#x27;No se ha podido cargar el calendario. &#x27;+e.message)}finally{file.value=&#x27;&#x27;}}})();&lt;/script&gt;&lt;script&gt;(()=&gt;{
 const isCalendar=!!document.getElementById(&#x27;month-grid&#x27;);
 const style=document.createElement(&#x27;style&#x27;);style.textContent=&#x27;.completion-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:0;margin:0;background:transparent;color:#825c55;font:700 14px Arial,sans-serif}.completion-tools button{display:flex;align-items:center;gap:7px;border:1px solid #ddd;border-radius:9px;background:white;padding:7px 10px;cursor:grab;font:700 13px Arial,sans-serif}.completion-tools button[aria-pressed=true]{outline:2px solid #a27c82;outline-offset:2px}.completion-tools .mark{font:900 24px Arial}.completion-note-target{font:700 12px Arial,sans-serif;text-align:left;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #ece1e3;border-radius:5px;padding:3px 5px;background:#fff;cursor:pointer}.completion-note-target:focus{outline:2px solid #a27c82}.completion-note-list{display:grid;gap:2px;position:absolute;left:3px;right:3px;bottom:3px;max-height:45%;overflow:auto;z-index:3;background:#fff}.day-cell:has(.completion-note-target){padding-bottom:4px}.day-cell:has(.completion-note-target) textarea{height:55%!important;min-height:0!important;bottom:auto!important}@media print{.completion-tools{display:none}}.day-cell.has-activity-cards textarea{display:none!important}.day-cell.has-activity-cards .completion-note-list{display:flex;flex-direction:column;top:37px;bottom:4px;left:4px;right:4px;max-height:none;background:transparent;align-content:start;gap:5px}.completion-note-target{display:flex;align-items:flex-start;gap:4px;min-height:27px;height:auto;flex:none;white-space:normal;overflow-wrap:anywhere;overflow:visible;font:600 15px/1.2 Nunito,Arial,sans-serif;padding:5px 4px;background:rgba(255,255,255,.85);border-radius:6px}.completion-badge{font:900 20px/1 Arial;flex:0 0 17px;min-height:20px}.completion-badge:empty{flex-basis:0}.completion-activity-name{flex:1;min-width:0;overflow-wrap:anywhere;outline:none}.completion-activity-name:focus{box-shadow:0 1px #aa9094}.mark-drop-target{outline:2px solid #8a6454;background:#ede7e3}&#x27;;document.head.append(style);
 const tools=document.createElement(&#x27;aside&#x27;);tools.className=&#x27;completion-tools&#x27;;tools.setAttribute(&#x27;aria-label&#x27;,&#x27;Marcar actividades&#x27;);
@@ -732,7 +732,7 @@ const overlay=document.getElementById(&#x27;event-overlay&#x27;);if(overlay){con
 <div class="flex flex-wrap gap-3 mt-4"><button class="action primary" type="button" @click="printSchedule">Guardar PDF ↓</button></div><p v-if="pdfUrl" class="info mt-3" role="status">Tu PDF está preparado. <a :href="pdfUrl" download="mi-horario-semanal.pdf">Pulsa aquí para descargarlo</a>. Puedes abrirlo e imprimirlo.</p><p v-if="pdfError" class="info mt-3" role="alert">{{pdfError}}</p><p class="quiet mt-3"></p></div>
 <div id="weekly-schedule" data-template-id="weekly-summary-panel" class="panel mt-5 p-5 md:p-6"><div class="print-heading weekly-public-heading"><h3 id="weekly-schedule-title" tabindex="-1">Mi planificador semanal</h3><div class="weekly-public-navigation print-hide" role="group" aria-label="Cambiar de semana">
 <button class="action secondary" type="button" aria-label="Semana anterior" @click="stepWeek(-1)">←</button>
-<label class="weekly-public-date" title="Elegir semana"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18m-13 5h2m4 0h2"/></svg><input id="week-start" type="date" aria-label="Elegir semana" v-model="weekStart" @change="normalizeWeek"></label>
+<div class="weekly-public-date" title="Elegir semana"><button type="button" class="agenda-week-date-trigger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18m-13 5h2m4 0h2"/></svg><span>Elegir semana</span></button><input id="week-start" type="date" aria-label="Elegir semana" v-model="weekStart" @change="normalizeWeek" hidden></div>
 <button class="action secondary" type="button" aria-label="Semana siguiente" @click="stepWeek(1)">→</button>
 <button class="action secondary" type="button" @click="goToCurrentWeek">Ir a hoy</button>
 </div></div><div class="calendar-legend mt-4"><span><i :style="{background:entryColor({kind:'task',difficulty:'facil'})}"></i>Fácil</span><span><i :style="{background:entryColor({kind:'task',difficulty:'media'})}"></i>Media</span><span><i :style="{background:entryColor({kind:'task',difficulty:'alta'})}"></i>Alta</span><span><i :style="{background:entryColor({kind:'break'})}"></i>Descanso</span><span><i :style="{background:entryColor({kind:'unavailable'})}"></i>No disponible</span></div>
@@ -1445,7 +1445,7 @@ cf.addEventListener('load',()=>install(cf,true));pf.addEventListener('load',()=>
 })();
 (()=>{
 const frames=[document.getElementById('calendar'),document.getElementById('planner')];
-function fit(){for(const frame of frames){if(frame.parentElement.hidden)continue;frame.style.setProperty('width','100vw','important');frame.style.setProperty('min-width','100vw','important');frame.style.setProperty('max-width','none','important');frame.style.removeProperty('zoom');frame.style.removeProperty('transform')}}
+function fit(){for(const frame of frames){if(frame.parentElement.hidden)continue;frame.style.setProperty('width','100%','important');frame.style.setProperty('min-width','0','important');frame.style.setProperty('max-width','100%','important');frame.style.setProperty('margin-inline','auto');frame.style.removeProperty('zoom');frame.style.removeProperty('transform')}}
 for(const f of frames){f.addEventListener('load',fit);new MutationObserver(fit).observe(f.parentElement,{attributes:true,attributeFilter:['hidden']})}addEventListener('resize',fit);setTimeout(fit,250);
 })();
 </script><script>(()=>{let queued=false;function sync(){queued=false;const header=document.querySelector('.day-band .calendar-head');if(!header)return;const size=getComputedStyle(header).fontSize;document.getElementById('app').style.setProperty('--planner-label-size',size)}function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}addEventListener('resize',queue);new ResizeObserver(queue).observe(document.getElementById('app'));queue()})();
@@ -2444,7 +2444,7 @@ function hookCalendar(){const w=cf.contentWindow;if(!w.calendarStore)return;cons
       const toolbar = root.querySelector(name === 'dia' ? '.day-markup-tools' : '.hl-tools');
       const grid = getGrid();
       if (!grid) return;
-      if (toolbar && !toolbar.contains(tools)) toolbar.insertBefore(tools, toolbar.querySelector('.hl-undo'));
+      if (toolbar && !toolbar.contains(tools)) {const undo=toolbar.querySelector('.hl-undo');toolbar.insertBefore(tools,undo?.parentNode===toolbar?undo:null);}
       const next = currentMonth();
       if (!next) return;
       if(weekly){
@@ -3453,6 +3453,8 @@ window.addEventListener('pagehide',stop);updateLabel();
  let activeEditor=null, baseAlignment='', sheetHeight=0;
 
  const typeFamilies={original:null,verdana:'Verdana, Geneva, sans-serif',caveat:'"Caveat", cursive',josefin:'"Josefin Sans", sans-serif',quicksand:'"Quicksand", sans-serif',patrick:'"Patrick Hand", cursive',barlow:'"Barlow Condensed", sans-serif'};
+ const bottomFormat=document.createElement('button');
+ bottomFormat.type='button';bottomFormat.className='notebook-bottom-format notebook-format-toggle';bottomFormat.textContent='Fuente y formato';bottomFormat.title='Formato de la nota o cuadro seleccionado';bottomFormat.setAttribute('aria-label','Formato individual de la nota o cuadro seleccionado');bottomFormat.setAttribute('aria-haspopup','dialog');bottomFormat.setAttribute('aria-expanded','false');bottomFormat.disabled=true;writingTools.append(bottomFormat);
  const formatMenu=document.createElement('div');
  formatMenu.className='notebook-format-menu';
  formatMenu.hidden=true;
@@ -3488,7 +3490,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    const {button}=formatTarget;
    if(!button.isConnected){closeFormat();return;}
    const r=button.getBoundingClientRect(),m=formatMenu.getBoundingClientRect();
-   const box=formatTarget.field.closest('.notebook-object')?.getBoundingClientRect()||r;
+   const box=button===bottomFormat?r:(formatTarget.field.closest('.notebook-object')?.getBoundingClientRect()||r);
    let x,y;
    if(box.right+m.width+12<=innerWidth-8){x=box.right+12;y=box.top;}
    else if(box.left-m.width-12>=8){x=box.left-m.width-12;y=box.top;}
@@ -3524,6 +3526,9 @@ window.addEventListener('pagehide',stop);updateLabel();
    formatMenu.style.setProperty('--format-line',stroke);
    refreshFormat();placeFormat();formatFamily.focus({preventScroll:true});
  }
+ bottomFormat.addEventListener('pointerdown',event=>event.stopPropagation());
+ bottomFormat.addEventListener('click',()=>{const field=surface.querySelector('.notebook-object.is-selected textarea');if(selected&&field)openFormat(selected,field,bottomFormat);});
+ function updateBottomFormat(){bottomFormat.disabled=!selected||!surface.querySelector('.notebook-object.is-selected textarea');}
  function updateFormat(change){
    if(!formatTarget?.field.isConnected){closeFormat();return;}
    const {item,field}=formatTarget;
@@ -3559,6 +3564,8 @@ window.addEventListener('pagehide',stop);updateLabel();
  const formatCSS=document.createElement('style');
  formatCSS.textContent=`
  #notes-section .notebook-object:is(.is-frame,.is-text) .notebook-tools{left:50%;right:auto;width:max(calc(100% + 4px),128px);transform:translateX(-50%)}
+#carmen-diary .notebook-bottom-format{font:700 12px/1 system-ui,sans-serif!important;min-height:34px;padding:0 9px;border:1px solid var(--line,#d7c2bd);border-radius:8px;background:var(--panel,#fefcf9);color:inherit;cursor:pointer}
+ #carmen-diary .notebook-bottom-format:disabled{opacity:.45;cursor:default}
  #notes-section .notebook-tools .notebook-format-toggle{left:50%;transform:translateX(-50%);font:700 14px/1 system-ui,sans-serif!important;cursor:pointer}
  .notebook-format-menu{position:fixed;z-index:10000;width:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:14px;border:1px solid var(--format-line,#c4b4b3);border-radius:12px;background:#fff;color:var(--format-ink,#61463f);box-shadow:0 8px 28px #30202930;font:14px/1.3 system-ui,sans-serif;display:grid;gap:10px}
  .notebook-format-menu[hidden]{display:none!important}
@@ -3935,6 +3942,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    if(formatTarget&&formatTarget.item!==item)closeFormat();
    selected=item;
    surface.querySelectorAll('.notebook-object').forEach(el=>el.classList.toggle('is-selected',el===object));
+   updateBottomFormat();
  }
  function renderObject(item,row){
      const slot=row!==surface&&(item.position||item.deleted);
@@ -4139,7 +4147,7 @@ window.addEventListener('pagehide',stop);updateLabel();
        if(item.draft){discardDraft();return;}
        if(item.at!==undefined)item.deleted=true;
        else items.splice(items.indexOf(item),1);
-       selected=null;save();render();
+       selected=null;save();render();updateBottomFormat();
      });
      const rotate=control('','Girar '+labels[item.kind].toLowerCase());
      rotate.className='notebook-rotate';
@@ -4180,7 +4188,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    const next=content.querySelector('#free-note');
    if(day===date.value&&original===next)return;
    closeFormat();
-   original=next;day=date.value;selected=null;draft=null;tap=null;choose('');
+   original=next;day=date.value;selected=null;draft=null;tap=null;choose('');updateBottomFormat();
    decor.hidden=!original;
    if(!original)return;
    configureEditor(original);
@@ -4323,7 +4331,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    items.splice(items.indexOf(item),1);
    object.remove();
    if(selected===item)selected=null;
-   layoutCanvas();
+   updateBottomFormat();layoutCanvas();
  }
  function addAt(event,type){
    const bounds=surface.getBoundingClientRect(),width=surface.clientWidth;
@@ -4405,6 +4413,7 @@ window.addEventListener('pagehide',stop);updateLabel();
    if(!content.contains(event.target)&&kind&&!stickerTarget(event.target)){choose('');}
    selected=null;
    surface.querySelectorAll('.is-selected').forEach(el=>el.classList.remove('is-selected'));
+   updateBottomFormat();
  });
  document.addEventListener('keydown',event=>{
    if(event.key==='Escape'&&!alignment.hidden){
@@ -5311,4 +5320,180 @@ body:not(.agenda-fuente-personalizada) #carmen-diary .sheet h2{font-family:"Barl
 }
 @media print{.heavy-poster{display:none!important}}
 </style>
+
+<style>
+@media screen{
+html,body{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+#panel-calendar,#panel-planner,#panel-diary{max-width:100%;margin-inline:auto;box-sizing:border-box}
+#panel-my-things{margin-inline:auto}
+#calendar,#planner{width:100%!important;min-width:0!important;max-width:100%!important;margin-inline:auto}
+#planner #app.resource-wrap{width:100%!important;max-width:1600px!important;margin-inline:auto!important}
+#planner .top-resource-actions{width:100%!important;max-width:100%!important}
+#carmen-diary{width:100%;max-width:1600px;margin-inline:auto}
+#planner .weekly-public-date{display:block;min-width:0}
+#planner .agenda-week-date-trigger{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px!important;min-height:40px;white-space:nowrap;border:0!important;border-radius:inherit!important;background:transparent!important;color:inherit;cursor:pointer;font:700 14px/1.25 Nunito,system-ui,sans-serif}
+#planner .agenda-week-date-trigger svg{flex:none}
+#planner .weekly-public-date input{display:none!important}
+#carmen-diary #date-label{cursor:pointer}
+#carmen-diary #date-label:hover,#planner .agenda-week-date-trigger:hover{text-decoration:underline;text-underline-offset:4px}
+#carmen-diary #date-label:focus-visible,#planner .agenda-week-date-trigger:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#carmen-diary #day-date{display:none!important;pointer-events:none}
+@media(max-width:600px){#planner .agenda-week-date-trigger{font-size:12px;padding:6px 8px!important;white-space:normal}}
+}
+#agenda-date-picker{box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line,#d7c2bd);border-radius:17px;padding:16px;background:#fff;color:var(--ink,#61463f);font:15px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 12px 40px #35252c30}
+#agenda-date-picker[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;z-index:2147483647!important}
+#agenda-date-picker::backdrop{background:#31242b45}
+#agenda-date-picker *{box-sizing:border-box}
+#agenda-date-picker header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#agenda-date-picker header strong{font-size:17px}
+#agenda-date-picker button,#agenda-date-picker select{font:inherit;color:inherit;border:1px solid var(--line,#d7c2bd);border-radius:9px;background:#fff;min-height:40px}
+#agenda-date-picker button{cursor:pointer}
+#agenda-date-picker button:focus-visible,#agenda-date-picker select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#agenda-date-picker .date-nav{display:grid;grid-template-columns:40px minmax(0,1fr) 78px 40px;gap:5px;align-items:center}
+#agenda-date-picker .date-nav select{width:100%;min-width:0;padding:4px}
+#agenda-date-picker .date-days,#agenda-date-picker .date-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}
+#agenda-date-picker .date-weekdays{font-size:12px;font-weight:700;align-items:center}
+#agenda-date-picker .date-days button{padding:0;font-size:14px;min-width:0;min-height:39px;border-color:transparent}
+#agenda-date-picker .date-days button:hover{background:var(--blue,#f2e7e9)}
+#agenda-date-picker .date-days button[aria-current=date]{border-color:currentColor}
+#agenda-date-picker .date-days button[aria-pressed=true]{background:var(--salmon,#e7c9d1);color:var(--ink,#61463f);font-weight:900;border-color:currentColor}
+#agenda-date-picker footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#agenda-date-picker footer button{padding:5px 14px}
+@media print{#agenda-date-picker{display:none!important}}
+</style>
+<script>
+(()=>{
+ const calendar=document.getElementById('calendar');
+ const picker=document.createElement('dialog');
+ picker.id='agenda-date-picker';
+ picker.setAttribute('aria-labelledby','agenda-date-picker-title');
+ picker.innerHTML='<header><strong id="agenda-date-picker-title">Elegir fecha</strong><button type="button" data-close aria-label="Cerrar calendario">×</button></header><div class="date-nav"><button type="button" data-month-step="-1" aria-label="Mes anterior">‹</button><select aria-label="Mes del selector"></select><select aria-label="Año del selector"></select><button type="button" data-month-step="1" aria-label="Mes siguiente">›</button></div><div class="date-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="date-days" role="group" aria-label="Días del mes"></div><footer><button type="button" data-today>Hoy</button><button type="button" data-close>Cancelar</button></footer>';
+ document.body.append(picker);
+ const month=picker.querySelector('[aria-label="Mes del selector"]'),year=picker.querySelector('[aria-label="Año del selector"]'),grid=picker.querySelector('.date-days');
+ const names=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ month.replaceChildren(...names.map((name,i)=>new Option(name,String(i))));
+ for(let y=1900;y<=2200;y++)year.add(new Option(String(y),String(y)));
+ const iso=d=>String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!Number.isNaN(new Date(s+'T12:00:00').getTime());
+ const fmt=new Intl.DateTimeFormat('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ let selected='',cursor='',view=null,opener=null,lastMonthDate='';
+ function render(focus=false){
+   const y=+year.value,m=+month.value;
+   const first=(new Date(y,m,1,12).getDay()+6)%7,total=new Date(y,m+1,0,12).getDate();
+   grid.replaceChildren();
+   for(let i=0;i<first;i++){const empty=document.createElement('span');empty.setAttribute('aria-hidden','true');grid.append(empty);}
+   for(let day=1;day<=total;day++){
+     const d=new Date(y,m,day,12),value=iso(d),b=document.createElement('button');
+     b.type='button';b.dataset.date=value;b.textContent=day;b.setAttribute('aria-label',fmt.format(d));
+     b.setAttribute('aria-pressed',String(value===selected));b.tabIndex=value===cursor?0:-1;
+     if(value===today())b.setAttribute('aria-current','date');
+     grid.append(b);
+   }
+   let target=grid.querySelector('[data-date="'+cursor+'"]')||grid.querySelector('button');
+   if(target){target.tabIndex=0;cursor=target.dataset.date;if(focus)target.focus({preventScroll:true});}
+ }
+ function showMonth(d,focus=false){month.value=String(d.getMonth());year.value=String(d.getFullYear());cursor=iso(d);render(focus);}
+ function moveMonth(delta){const d=new Date(+year.value,+month.value+delta,1,12);if(d.getFullYear()<1900||d.getFullYear()>2200)return;showMonth(d,true);}
+ function open(viewName,start,trigger){
+   view=viewName;opener=trigger;selected=valid(start)?start:today();cursor=selected;
+   const text={calendar:'Elegir día del calendario',planner:'Elegir día del planificador',diary:'Elegir día de la agenda'}[view];
+   picker.querySelector('strong').textContent=text;
+   const d=new Date(selected+'T12:00:00');
+   showMonth(d,false);
+   if(!picker.open)picker.showModal();
+   render(true);
+ }
+ function monthSelection(value){
+   const d=new Date(value+'T12:00:00'),doc=calendar.contentDocument,store=calendar.contentWindow.calendarStore;
+   if(!doc||!store)return;
+   store.save();
+   doc.getElementById('month').value=String(d.getMonth());
+   doc.getElementById('year').value=String(d.getFullYear());
+   store.refresh();
+   lastMonthDate=value;
+   const field=doc.querySelector('textarea[data-day="'+d.getDate()+'"]');
+   if(field){
+     doc.querySelectorAll('.agenda-picked-date').forEach(cell=>cell.classList.remove('agenda-picked-date'));
+     field.closest('.day-cell')?.classList.add('agenda-picked-date');
+     field.focus({preventScroll:true});
+   }
+ }
+ function select(value){
+   if(!valid(value))return;
+   const current=view;if(current==='calendar')opener=null;picker.close();
+   if(current==='calendar')monthSelection(value);
+   else if(current==='planner'){window.plannerStore?.focusDate(value);refreshWeek();}
+   else if(current==='diary'){
+     const input=document.getElementById('day-date');
+     input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+ }
+ picker.addEventListener('click',event=>{
+   const b=event.target.closest('button');if(!b)return;
+   if(b.dataset.date)select(b.dataset.date);
+   else if(b.hasAttribute('data-close'))picker.close();
+   else if(b.hasAttribute('data-today'))select(today());
+   else if(b.dataset.monthStep)moveMonth(+b.dataset.monthStep);
+ });
+ for(const control of [month,year])control.addEventListener('change',()=>{cursor=iso(new Date(+year.value,+month.value,1,12));render();});
+ grid.addEventListener('keydown',event=>{
+   const b=event.target.closest('[data-date]');if(!b)return;
+   const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};
+   if(!Object.hasOwn(steps,event.key))return;
+   event.preventDefault();const d=new Date(b.dataset.date+'T12:00:00');d.setDate(d.getDate()+steps[event.key]);
+   if(d.getFullYear()>=1900&&d.getFullYear()<=2200)showMonth(d,true);
+ });
+ picker.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
+ function trigger(element,kind,getValue){
+   if(!element||element.dataset.agendaDateBound)return;
+   element.dataset.agendaDateBound='true';
+   element.setAttribute('aria-haspopup','dialog');
+   if(element.tagName!=='BUTTON'){element.setAttribute('role','button');element.tabIndex=0;}
+   const launch=event=>{event.preventDefault();event.stopPropagation();open(kind,getValue(),element);};
+   element.addEventListener('click',launch,true);
+   if(element.tagName!=='BUTTON')element.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')launch(event);});
+ }
+ function installMonth(){
+   const doc=calendar.contentDocument;if(!doc)return;
+   const heading=doc.getElementById('calendar-name');if(!heading)return;
+   heading.title='Elegir día del calendario';
+   trigger(heading,'calendar',()=>{
+     const y=+doc.getElementById('year').value,m=+doc.getElementById('month').value;
+     const start=iso(new Date(y,m,1,12)).slice(0,7);
+     return lastMonthDate.startsWith(start)?lastMonthDate:today().startsWith(start)?today():start+'-01';
+   });
+   if(!doc.getElementById('agenda-date-picker-css')){
+     const style=doc.createElement('style');style.id='agenda-date-picker-css';
+     style.textContent='#calendar-name{cursor:pointer;pointer-events:auto!important}#calendar-name:hover{text-decoration:underline;text-underline-offset:6px}#calendar-name:focus-visible{outline:3px solid currentColor;outline-offset:4px}.day-cell.agenda-picked-date{outline:3px solid currentColor!important;outline-offset:-3px!important}';
+     doc.head.append(style);
+   }
+ }
+ function weekText(value){
+   if(!valid(value))return 'Elegir semana';
+   const a=new Date(value+'T12:00:00'),b=new Date(a);b.setDate(b.getDate()+6);
+   const monthShort=d=>new Intl.DateTimeFormat('es-ES',{month:'short'}).format(d);
+   return a.getMonth()===b.getMonth()?a.getDate()+'–'+b.getDate()+' '+monthShort(b)+' '+b.getFullYear():a.getDate()+' '+monthShort(a)+' – '+b.getDate()+' '+monthShort(b)+' '+b.getFullYear();
+ }
+ function refreshWeek(){
+   requestAnimationFrame(()=>{
+     const field=document.getElementById('week-start'),button=document.querySelector('.agenda-week-date-trigger');
+     if(!field||!button)return;
+     const start=window.plannerStore?.snapshot()?.weekStart||field.value;
+     const title=weekText(start),span=button.querySelector('span');
+     if(span.textContent!==title)span.textContent=title;
+     button.setAttribute('aria-label','Elegir día de la semana '+title);
+     trigger(button,'planner',()=>window.plannerStore?.snapshot()?.weekStart||field.value);
+   });
+ }
+ calendar.addEventListener('load',installMonth);installMonth();
+ document.getElementById('tab-calendar').addEventListener('click',installMonth);
+ const dayLabel=document.getElementById('date-label'),dayInput=document.getElementById('day-date');
+ if(dayInput)dayInput.tabIndex=-1;
+ trigger(dayLabel,'diary',()=>dayInput?.value);
+ window.addEventListener('agenda-week-changed',refreshWeek);
+ document.getElementById('tab-planner').addEventListener('click',refreshWeek);
+ refreshWeek();
+})();
+</script>
 </body></html>
