@@ -1294,7 +1294,7 @@ const overlay=document.getElementById('event-overlay');if(overlay){const place=(
 
 <div class="body">
 <div class="day-paper"><div class="heading"><div><h1 id="day-heading">Mi día</h1></div><div class="role" aria-label="Tipo de hoja"><button data-role="student" aria-pressed="false">Alumnado</button><button data-role="teacher" aria-pressed="true">Profesorado</button></div></div>
-<div class="datebar"><button data-step="-1" aria-label="Día anterior">‹</button><div class="rays" aria-hidden="true"><i></i><i></i><i></i></div><div class="datepick"><label for="day-date" id="date-label">Lunes, 9 de noviembre</label><input type="date" id="day-date" value="2026-11-09" aria-label="Elegir fecha"></div><div class="rays right" aria-hidden="true"><i></i><i></i><i></i></div><button data-step="1" aria-label="Día siguiente">›</button><button id="go-today">Hoy</button></div>
+<div class="datebar"><button data-step="-1" aria-label="Día anterior">‹</button><div class="rays" aria-hidden="true"><i></i><i></i><i></i></div><div class="datepick"><label for="day-date" id="date-label">Lunes, 9 de noviembre</label><input type="date" id="day-date" value="2026-11-09" aria-label="Elegir fecha"></div><div class="rays right" aria-hidden="true"><i></i><i></i><i></i></div><button data-step="1" aria-label="Día siguiente">›</button><button id="go-today" hidden>Hoy</button></div>
 <div id="non-school-label" hidden>Día no lectivo</div><div id="day-screen">
 <div class="columns"><div class="col"><section class="sheet" id="carryover-panel" hidden><div class="sheethead"><h2>Pendientes para hoy</h2></div><div class="events" id="carryover-items"></div></section>
 <section class="sheet"><div class="sheethead today-tools"><h2>Hoy tengo…</h2><div class="marks" aria-label="Marcas para actividades"><button class="mark" data-mark="done" draggable="true" aria-label="Hecho" aria-pressed="false">✓</button><button class="mark" data-mark="no" draggable="true" aria-label="No lo he hecho" aria-pressed="false">✗</button></div></div><div class="events" id="day-events"></div></section>
@@ -5332,13 +5332,14 @@ html,body{width:100%!important;max-width:none!important;min-width:0!important;bo
 #carmen-diary{width:100%;max-width:1600px;margin-inline:auto}
 #planner .weekly-public-date{display:block;min-width:0}
 #planner .agenda-week-date-trigger{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px!important;min-height:40px;white-space:nowrap;border:0!important;border-radius:inherit!important;background:transparent!important;color:inherit;cursor:pointer;font:700 14px/1.25 Nunito,system-ui,sans-serif}
-#planner .agenda-week-date-trigger svg{flex:none}
+#planner .weekly-public-navigation .weekly-public-date .agenda-week-date-trigger[aria-label]{font-family:'Josefin Sans',Nunito,system-ui,sans-serif!important;font-size:15px!important;font-weight:600!important;line-height:1.2!important;padding:8px 12px!important;border:0!important;background:transparent!important;box-shadow:none!important;text-decoration:none!important}
+#planner .agenda-week-date-trigger svg{flex:none;width:16px;height:16px}
 #planner .weekly-public-date input{display:none!important}
 #carmen-diary #date-label{cursor:pointer}
 #carmen-diary #date-label:hover,#planner .agenda-week-date-trigger:hover{text-decoration:underline;text-underline-offset:4px}
 #carmen-diary #date-label:focus-visible,#planner .agenda-week-date-trigger:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-#carmen-diary #day-date{display:none!important;pointer-events:none}
-@media(max-width:600px){#planner .agenda-week-date-trigger{font-size:12px;padding:6px 8px!important;white-space:normal}}
+#carmen-diary #day-date,#carmen-diary #go-today{display:none!important;pointer-events:none}
+@media(max-width:600px){#planner .weekly-public-navigation .weekly-public-date .agenda-week-date-trigger[aria-label]{font-size:13px!important;padding:6px 8px!important;white-space:normal}}
 }
 #agenda-date-picker{box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line,#d7c2bd);border-radius:17px;padding:16px;background:#fff;color:var(--ink,#61463f);font:15px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 12px 40px #35252c30}
 #agenda-date-picker[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;z-index:2147483647!important}
@@ -5397,7 +5398,7 @@ html,body{width:100%!important;max-width:none!important;min-width:0!important;bo
  function moveMonth(delta){const d=new Date(+year.value,+month.value+delta,1,12);if(d.getFullYear()<1900||d.getFullYear()>2200)return;showMonth(d,true);}
  function open(viewName,start,trigger){
    view=viewName;opener=trigger;selected=valid(start)?start:today();cursor=selected;
-   const text={calendar:'Elegir día del calendario',planner:'Elegir día del planificador',diary:'Elegir día de la agenda'}[view];
+   const text={calendar:'Selecciona',planner:'Elegir día del planificador',diary:'Elegir día de la agenda'}[view];
    picker.querySelector('strong').textContent=text;
    const d=new Date(selected+'T12:00:00');
    showMonth(d,false);
@@ -5465,7 +5466,7 @@ html,body{width:100%!important;max-width:none!important;min-width:0!important;bo
    });
    if(!doc.getElementById('agenda-date-picker-css')){
      const style=doc.createElement('style');style.id='agenda-date-picker-css';
-     style.textContent='#calendar-name{cursor:pointer;pointer-events:auto!important}#calendar-name:hover{text-decoration:underline;text-underline-offset:6px}#calendar-name:focus-visible{outline:3px solid currentColor;outline-offset:4px}.day-cell.agenda-picked-date{outline:3px solid currentColor!important;outline-offset:-3px!important}';
+     style.textContent='#calendar-name{cursor:pointer;pointer-events:auto!important}#calendar-name:hover,#calendar-name:active{text-decoration:none!important}#calendar-name:focus-visible{outline:3px solid currentColor;outline-offset:4px}.day-cell.agenda-picked-date{outline:3px solid currentColor!important;outline-offset:-3px!important}.monthly .month-navigation .month-controls{display:none!important}.monthly .month-navigation{gap:16px}';
      doc.head.append(style);
    }
  }
